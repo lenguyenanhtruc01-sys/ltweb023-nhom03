@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') · {{ config('app.name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/store.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#noi-dung">Đến nội dung</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ route('home') }}">{{ config('app.name') }}</a>
+            <nav class="site-nav" aria-label="Điều hướng chính">
+                <a href="{{ route('costumes.index') }}" @if (request()->routeIs('costumes.index')) aria-current="page" @endif>Danh mục</a>
+                <a href="{{ route('rentals.calendar') }}" @if (request()->routeIs('rentals.calendar')) aria-current="page" @endif>Lịch thuê</a>
+                <a href="{{ route('rentals.orders') }}" @if (request()->routeIs('rentals.orders')) aria-current="page" @endif>Phiếu thuê</a>
+                <a href="{{ route('rentals.handover') }}" @if (request()->routeIs('rentals.handover')) aria-current="page" @endif>Giao nhận</a>
+                <a href="{{ route('rentals.admin') }}" @if (request()->routeIs('rentals.admin')) aria-current="page" @endif>Quản trị</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container main-content" id="noi-dung" tabindex="-1">
+        @yield('content')
+    </main>
+    <footer class="site-footer">
+        <div class="container">{{ config('app.name') }}</div>
+    </footer>
+</body>
+</html>
