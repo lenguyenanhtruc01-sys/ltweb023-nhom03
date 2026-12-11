@@ -3,10 +3,104 @@
 @section('title', 'Giao nhận')
 
 @section('content')
-    <h1>Giao nhận trang phục</h1>
-    @include('rentals.empty-table', [
-        'label' => 'Lịch giao nhận trong ngày',
-        'columns' => ['Mã phiếu', 'Khách hàng', 'Ngày giao', 'Hạn trả', 'Tình trạng khi trả', 'Phí phát sinh'],
-        'message' => 'Bản xem trước cho nhân viên. Lịch giao và nhận đồ trong ngày sẽ hiển thị tại đây.',
-    ])
+    <h1>Giao nhận ngày {{ $ngay->format('d/m/Y') }}</h1>
+    <form method="get" action="{{ route('rentals.handover') }}">
+        <label for="ngay">Xem ngày</label>
+        <input id="ngay" type="date" name="ngay" value="{{ $ngay->toDateString() }}">
+        <button type="submit">Xem</button>
+    </form>
+
+    @php
+        $bang = [
+            ['tieu_de' => 'Chờ xác nhận cọc', 'ds' => $choCoc, 'route' => 'staff.deposit', 'nut' => 'Xác nhận đã nhận cọc'],
+            ['tieu_de' => 'Cần giao đồ', 'ds' => $canGiao, 'route' => 'staff.deliver', 'nut' => 'Đã giao đồ'],
+            ['tieu_de' => 'Cần nhận trả (gồm phiếu quá hạn)', 'ds' => $canNhan, 'route' => 'staff.return.form', 'nut' => 'Kiểm tra trả đồ'],
+        ];
+    @endphp
+
+    @foreach ($bang as $b)
+        <section class="related">
+            <h2>{{ $b['tieu_de'] }} ({{ $b['ds']->count() }})</h2>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="{{ $b['tieu_de'] }}">
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã phiếu</th>
+                            <th scope="col">Khách hàng</th>
+                            <th scope="col">Mẫu và cỡ</th>
+                            <th scope="col">Ngày thuê</th>
+                            <th scope="col">Tiền cọc</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($b['ds'] as $p)
+                            <tr>
+                                <td>#{{ $p->id }}</td>
+                                <td>{{ $p->khachHang->name }}</td>
+                                <td>
+                                    @foreach ($p->chiTiet as $ct)
+                                        {{ $ct->coTrangPhuc->mauTrangPhuc->ten }} · cỡ {{ $ct->coTrangPhuc->co }} × {{ $ct->so_luong }}<br>
+                                    @endforeach
+                                </td>
+                                <td>{{ $p->tu_ngay->format('d/m/Y') }} – {{ $p->den_ngay->format('d/m/Y') }}</td>
+                                <td>{{ number_format($p->trang_thai === 'cho_coc' ? $p->tienCocCanThu() : $p->tien_coc_da_nhan) }} đ</td>
+                                <td>
+                                    @if ($b['route'] === 'staff.return.form')
+                                        <a href="{{ route($b['route'], $p) }}">{{ $b['nut'] }}</a>
+                                    @else
+                                        <form class="inline-form" method="post" action="{{ route($b['route'], $p) }}">
+                                            @csrf
+                                            <button type="submit">{{ $b['nut'] }}</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6">Không có phiếu.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endforeach
+
+    <section class="related">
+        <h2>Lịch thử đồ ({{ $lichThu->count() }})</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Lịch thử đồ">
+            <table class="preview-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Giờ hẹn</th>
+                        <th scope="col">Khách hàng</th>
+                        <th scope="col">Mẫu muốn thử</th>
+                        <th scope="col">Ghi chú</th>
+                        <th scope="col">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($lichThu as $l)
+                        <tr>
+                            <td>{{ $l->hen_luc->format('H:i') }}</td>
+                            <td>{{ $l->khachHang->name }}</td>
+                            <td>{{ $l->mauTrangPhuc?->ten ?? 'Chưa chọn' }}</td>
+                            <td>{{ $l->ghi_chu }}</td>
+                            <td>
+                                @if ($l->trang_thai === 'cho_xac_nhan')
+                                    <form class="inline-form" method="post" action="{{ route('staff.fitting.confirm', $l) }}">
+                                        @csrf
+                                        <button type="submit">Xác nhận</button>
+                                    </form>
+                                @else
+                                    Đã xác nhận
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5">Không có lịch hẹn.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

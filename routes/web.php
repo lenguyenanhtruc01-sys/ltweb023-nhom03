@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\CostumeController;
+use App\Http\Controllers\LichThuDoController;
+use App\Http\Controllers\NhanVien\GiaoNhanController;
+use App\Http\Controllers\PhieuThueController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CostumeController::class, 'index'])->name('home');
@@ -9,6 +12,20 @@ Route::get('/trang-phuc/{slug}', [CostumeController::class, 'show'])->name('cost
 
 // Các trang xem trước giao diện, dùng trước khi có luồng đăng nhập và xử lý phiếu.
 Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
-Route::view('/phieu-thue', 'rentals.orders')->name('rentals.orders');
-Route::view('/nhan-vien/giao-nhan', 'rentals.handover')->name('rentals.handover');
 Route::view('/quan-tri', 'rentals.admin')->name('rentals.admin');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/phieu-thue', [PhieuThueController::class, 'index'])->name('rentals.orders');
+    Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
+    Route::get('/lich-thu-do', [LichThuDoController::class, 'index'])->name('fittings.index');
+    Route::post('/lich-thu-do', [LichThuDoController::class, 'store'])->name('fittings.store');
+
+    Route::middleware('vai_tro:nhan_vien,quan_tri')->prefix('nhan-vien')->controller(GiaoNhanController::class)->group(function () {
+        Route::get('/giao-nhan', 'index')->name('rentals.handover');
+        Route::post('/phieu/{phieu}/xac-nhan-coc', 'xacNhanCoc')->name('staff.deposit');
+        Route::post('/phieu/{phieu}/giao', 'giao')->name('staff.deliver');
+        Route::get('/phieu/{phieu}/tra-do', 'formTraDo')->name('staff.return.form');
+        Route::post('/phieu/{phieu}/tra-do', 'traDo')->name('staff.return');
+        Route::post('/lich-thu-do/{lich}/xac-nhan', 'xacNhanLichThu')->name('staff.fitting.confirm');
+    });
+});
