@@ -18,7 +18,7 @@
     <a class="skip-link" href="#noi-dung">Đến nội dung</a>
 
     {{-- ================= HEADER ================= --}}
-    <header class="site-header boutique-header">
+    <header @class(['site-header', 'boutique-header', 'boutique-header--nhieu-muc' => Gate::allows('view-rental-staff') || Gate::allows('view-rental-admin')])>
 
         <div class="container boutique-header__inner">
 
@@ -185,11 +185,6 @@
                     <a href="{{ route('register') }}" class="boutique-nav__link">
                         <span>Đăng ký</span>
                     </a>
-                @else
-                    <form method="post" action="{{ route('logout') }}" class="boutique-logout-form">
-                        @csrf
-                        <button type="submit" class="boutique-nav__link">Đăng xuất</button>
-                    </form>
                 @endguest
 
             </nav>
@@ -204,8 +199,14 @@
                             <path d="M4 21c0-4.2 3.5-7 8-7s8 2.8 8 7"/>
                         </svg>
                     </span>
-                    <span class="boutique-account__name">
-                        {{ auth()->user()->name }}
+                    <span class="boutique-account__text">
+                        <span class="boutique-account__name">
+                            {{ auth()->user()->name }}
+                        </span>
+                        <form method="post" action="{{ route('logout') }}" class="boutique-logout-form">
+                            @csrf
+                            <button type="submit" class="boutique-logout">Đăng xuất</button>
+                        </form>
                     </span>
                 </div>
             @endauth
