@@ -190,16 +190,21 @@
             </nav>
 
 
-            {{-- TÊN KHÁCH HÀNG KHI ĐÃ ĐĂNG NHẬP --}}
+            {{-- TÀI KHOẢN KHÁCH HÀNG KHI ĐÃ ĐĂNG NHẬP --}}
             @auth
-                <div class="boutique-account">
-                    <span class="boutique-account__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="8" r="4"/>
-                            <path d="M4 21c0-4.2 3.5-7 8-7s8 2.8 8 7"/>
-                        </svg>
-                    </span>
-                    <span class="boutique-account__text">
+                <details class="boutique-account">
+                    <summary class="boutique-account__trigger">
+                        <span class="boutique-account__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 21c0-4.2 3.5-7 8-7s8 2.8 8 7"/>
+                            </svg>
+                        </span>
+                        <span class="boutique-account__sr-only">
+                            Tài khoản của {{ auth()->user()->name }}
+                        </span>
+                    </summary>
+                    <div class="boutique-account__menu">
                         <span class="boutique-account__name">
                             {{ auth()->user()->name }}
                         </span>
@@ -207,8 +212,8 @@
                             @csrf
                             <button type="submit" class="boutique-logout">Đăng xuất</button>
                         </form>
-                    </span>
-                </div>
+                    </div>
+                </details>
             @endauth
 
         </div>
@@ -429,6 +434,29 @@
 
         });
     </script>
+
+    @auth
+        <script>
+            (function () {
+                const account = document.querySelector('.boutique-account');
+                if (!account) return;
+                const summary = account.querySelector('summary');
+
+                document.addEventListener('click', function (event) {
+                    if (account.open && !account.contains(event.target)) {
+                        account.open = false;
+                    }
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && account.open) {
+                        account.open = false;
+                        if (summary) summary.focus();
+                    }
+                });
+            })();
+        </script>
+    @endauth
 
 </body>
 </html>
