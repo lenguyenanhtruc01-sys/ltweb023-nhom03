@@ -131,3 +131,25 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
     .main-content { padding-block: 1.75rem 3rem; }
     .costume-detail { grid-template-columns: 1fr; }
 }
+
+.notice {
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid #2f6f4f;
+    background: #eef6f1;
+}
+
+.notice-error {
+    border-color: #a12a2a;
+    background: #fbeeee;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.stack-form {
+    display: grid;
+    gap: .75rem;
+    max-width: 32rem;
+}

@@ -62,5 +62,5 @@ Các trang danh mục công khai hiện dùng dữ liệu minh họa. API lịch
 
 - `/quan-tri` hiển thị doanh thu từng ngày trong tháng hoặc từng tháng trong năm, top 5 mẫu theo số chiếc thuê và tỷ lệ phiếu hoàn tất bị trả trễ. Doanh thu ở đây là tiền thuê theo số ngày đã đặt (tính cả hai đầu), số chiếc và đơn giá lưu trên phiếu. Báo cáo ghi nhận vào ngày kiểm tra trả cuối cùng, dùng ngày cập nhật phiếu nếu chưa có bản ghi kiểm tra. Tiền cọc và phí phát sinh nằm ngoài chỉ số doanh thu tiền thuê.
 - `/quan-tri/kho` hiển thị danh mục, mẫu và tồn kho theo cỡ. Duy có thể nối thao tác quản lý vào phần `inventory-table`.
-- `/nhan-vien/giao-nhan` dùng chung bố cục vận hành. Hợp có thể nối dữ liệu và thao tác vào hai phần Blade `handover-table` và `return-table`.
+- `/nhan-vien/giao-nhan` dùng chung bố cục vận hành và hiển thị phiếu chờ cọc, cần giao, đến hạn trả hoặc quá hạn, cùng lịch thử đồ theo ngày.
 - Quyền truy cập dùng tài khoản Laravel hiện tại. Vai trò `quan_tri` xem được thống kê, kho và giao nhận. Vai trò `nhan_vien` xem được giao nhận. Các trang cần phiên đăng nhập từ phần xác thực của nhóm.

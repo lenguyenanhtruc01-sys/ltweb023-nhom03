@@ -29,6 +29,14 @@
             </div>
             @yield('heading-actions')
         </header>
+        @if (session('thong_bao'))
+            <p class="notice" role="status">{{ session('thong_bao') }}</p>
+        @endif
+        @if ($errors->any())
+            <div class="notice" role="alert">
+                @foreach ($errors->all() as $loi)<p>{{ $loi }}</p>@endforeach
+            </div>
+        @endif
         @yield('content')
     </main>
 </body>

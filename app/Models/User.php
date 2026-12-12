@@ -46,4 +46,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function laNhanVien(): bool
+    {
+        return in_array($this->vai_tro, ['nhan_vien', 'quan_tri'], true);
+    }
 }
