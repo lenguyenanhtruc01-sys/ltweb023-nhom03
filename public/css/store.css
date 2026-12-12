@@ -2259,6 +2259,24 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
     background: #fae7e6;
 }
 
+/* Nút đặt cọc qua MoMo, cùng cỡ với nút hủy; màu hồng nhận diện của MoMo */
+.rental-order-momo {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #a50064;
+    border-radius: 0.4rem;
+    background: #a50064;
+    color: #fff;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.rental-order-momo:hover {
+    background: #86004f;
+}
+
 /* Trạng thái chưa có phiếu */
 
 .my-rentals-empty {
