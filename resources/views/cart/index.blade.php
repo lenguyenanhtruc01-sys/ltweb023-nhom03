@@ -503,6 +503,13 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.assign(loginUrl);
             return;
         }
+        // Giỏ đổi ở tab khác: vẽ lại để khách xem đúng danh sách sẽ đặt, tránh gửi bản cũ rồi xoá mất món mới.
+        if (JSON.stringify(getCart()) !== JSON.stringify(cart)) {
+            cart = getCart();
+            renderCart();
+            checkoutFeedback.textContent = 'Giỏ thuê vừa thay đổi ở tab khác. Vui lòng kiểm tra lại rồi bấm đặt thuê.';
+            return;
+        }
 
         const booking = {
             tu_ngay: startInput.value,

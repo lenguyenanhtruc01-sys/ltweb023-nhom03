@@ -96,11 +96,11 @@
         </label>
         <label style="display: grid; gap: 0.25rem; font-size: 0.875rem; width: 8.5rem;">
             Giá từ (₫)
-            <input type="number" name="gia_tu" value="{{ $filters['gia_tu'] }}" min="0" step="10000" placeholder="50000" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
+            <input type="number" name="gia_tu" value="{{ $filters['gia_tu'] }}" min="0" step="1" placeholder="50000" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
         </label>
         <label style="display: grid; gap: 0.25rem; font-size: 0.875rem; width: 8.5rem;">
             Giá đến (₫)
-            <input type="number" name="gia_den" value="{{ $filters['gia_den'] }}" min="0" step="10000" placeholder="500000" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
+            <input type="number" name="gia_den" value="{{ $filters['gia_den'] }}" min="0" step="1" placeholder="500000" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
         </label>
         <div style="display: flex; gap: 0.5rem;">
             <button type="submit" style="padding: 0.5rem 1rem; background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 0.4rem; font: inherit; cursor: pointer;">Lọc</button>

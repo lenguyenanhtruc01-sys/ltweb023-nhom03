@@ -79,13 +79,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function getImageUrl(path) {
         if (!path) return '';
         if (/^https?:\/\//i.test(path)) return path;
-        return `{{ rtrim(asset('/'), '/') }}/${String(path).replace(/^\\/+/, '')}`;
+        return `{{ rtrim(asset('/'), '/') }}/storage/${String(path).replace(/^\/+/, '')}`;
     }
 
     function escapeHtml(value) {
-        const element = document.createElement('span');
-        element.textContent = value == null ? '' : String(value);
-        return element.innerHTML;
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     async function search() {

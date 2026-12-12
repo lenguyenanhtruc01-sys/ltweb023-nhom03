@@ -183,10 +183,10 @@
                                         <form method="post" action="{{ route('admin.sizes.update', $size) }}">
                                             @csrf
                                             @method('PUT')
-                                            <td><input type="text" name="co" value="{{ $size->co }}" style="width: 4.5rem;" required></td>
-                                            <td><input type="number" name="so_chiec" value="{{ $size->so_chiec }}" min="0" style="width: 5.5rem;" required></td>
-                                            <td><input type="number" name="gia_thue_ngay" value="{{ $size->gia_thue_ngay }}" min="0" step="1000" style="width: 7.5rem;" required></td>
-                                            <td><input type="number" name="tien_coc" value="{{ $size->tien_coc }}" min="0" step="1000" style="width: 7.5rem;" required></td>
+                                            <td><input type="text" name="co" value="{{ $size->co }}" aria-label="Cỡ" style="width: 4.5rem;" required></td>
+                                            <td><input type="number" name="so_chiec" value="{{ $size->so_chiec }}" min="0" aria-label="Số chiếc" style="width: 5.5rem;" required></td>
+                                            <td><input type="number" name="gia_thue_ngay" value="{{ $size->gia_thue_ngay }}" min="0" step="1" aria-label="Giá thuê/ngày" style="width: 7.5rem;" required></td>
+                                            <td><input type="number" name="tien_coc" value="{{ $size->tien_coc }}" min="0" step="1" aria-label="Tiền cọc" style="width: 7.5rem;" required></td>
                                             <td><button type="submit" style="padding: 0.3rem 0.6rem; background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 0.35rem; cursor: pointer;">Lưu</button></td>
                                         </form>
                                         <td>
@@ -201,10 +201,10 @@
                                 <tr>
                                     <form method="post" action="{{ route('admin.sizes.store', $costume) }}">
                                         @csrf
-                                        <td><input type="text" name="co" placeholder="VD: M" style="width: 4.5rem;" required></td>
-                                        <td><input type="number" name="so_chiec" placeholder="10" min="0" style="width: 5.5rem;" required></td>
-                                        <td><input type="number" name="gia_thue_ngay" placeholder="150000" min="0" step="1000" style="width: 7.5rem;" required></td>
-                                        <td><input type="number" name="tien_coc" placeholder="200000" min="0" step="1000" style="width: 7.5rem;" required></td>
+                                        <td><input type="text" name="co" placeholder="VD: M" aria-label="Cỡ" style="width: 4.5rem;" required></td>
+                                        <td><input type="number" name="so_chiec" placeholder="10" min="0" aria-label="Số chiếc" style="width: 5.5rem;" required></td>
+                                        <td><input type="number" name="gia_thue_ngay" placeholder="150000" min="0" step="1" aria-label="Giá thuê/ngày" style="width: 7.5rem;" required></td>
+                                        <td><input type="number" name="tien_coc" placeholder="200000" min="0" step="1" aria-label="Tiền cọc" style="width: 7.5rem;" required></td>
                                         <td colspan="2"><button type="submit" style="padding: 0.3rem 0.7rem; background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 0.35rem; cursor: pointer;">+ Thêm cỡ</button></td>
                                     </form>
                                 </tr>

@@ -738,8 +738,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    let calendarRequestId = 0;
+
     // Tải dữ liệu từ Laravel API
     async function loadCalendar() {
+        const requestId = ++calendarRequestId;
 
         const year = currentMonth.getFullYear();
         const month = String(currentMonth.getMonth() + 1).padStart(2, '0');
@@ -767,11 +770,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             );
 
+            if (requestId !== calendarRequestId) {
+                return;
+            }
+
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
 
             const data = await response.json();
+
+            if (requestId !== calendarRequestId) {
+                return;
+            }
 
             let closedDates;
 
@@ -794,6 +805,10 @@ document.addEventListener('DOMContentLoaded', function () {
             renderCalendar(closedDates);
 
         } catch (error) {
+
+            if (requestId !== calendarRequestId) {
+                return;
+            }
 
             monthLabel.textContent = 'Không tải được lịch';
 
