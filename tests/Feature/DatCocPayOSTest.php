@@ -40,16 +40,15 @@ class DatCocPayOSTest extends TestCase
             'password' => 'test-password', 'password_confirmation' => 'test-password',
         ])->assertRedirect(route('home'));
         $co = $this->taoCoTrangPhuc();
-        $this->postJson(route('api.rentals.store'), [
+        $this->giaLapTaoLink();
+        $ketQua = $this->postJson(route('rentals.store'), [
             'tu_ngay' => now()->addDay()->toDateString(), 'den_ngay' => now()->addDays(2)->toDateString(),
             'items' => [['co_trang_phuc_id' => $co->id, 'so_luong' => 2]],
         ])->assertCreated();
         $phieu = PhieuThue::sole();
-        $this->giaLapTaoLink();
         $this->get(route('rentals.orders'))->assertSee('Đặt cọc qua QR payOS')->assertDontSee('Thanh toán bằng mã QR (giả lập)');
-        $ketQua = $this->post(route('rentals.deposit.store', $phieu))->assertStatus(303);
         $giaoDich = $phieu->thanhToanCoc()->sole();
-        $ketQua->assertRedirect(route('rentals.deposit.show', $giaoDich));
+        $ketQua->assertJsonPath('redirect_url', route('rentals.deposit.show', $giaoDich, false));
 
         Http::assertSent(function (Request $request) use ($giaoDich) {
             $url = 'https://thue.example/dat-coc/'.$giaoDich->id;
@@ -92,6 +91,23 @@ class DatCocPayOSTest extends TestCase
         $this->post(route('rentals.deposit.store', $phieu))->assertForbidden();
         $this->getJson(route('rentals.deposit.show', $giaoDich))->assertForbidden();
         Http::assertSentCount(1);
+    }
+
+    public function test_gio_thue_giu_lai_phieu_khi_payos_khong_tra_duoc_qr(): void
+    {
+        Http::fake([self::API => Http::response([], 503)]);
+        $khach = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $co = $this->taoCoTrangPhuc();
+
+        $this->actingAs($khach)->postJson(route('rentals.store'), [
+            'tu_ngay' => now()->addDay()->toDateString(),
+            'den_ngay' => now()->addDays(2)->toDateString(),
+            'items' => [['co_trang_phuc_id' => $co->id, 'so_luong' => 1]],
+        ])->assertCreated()
+            ->assertJsonPath('redirect_url', route('rentals.orders', [], false))
+            ->assertSessionHas('thong_bao');
+
+        $this->assertSame('cho_coc', PhieuThue::sole()->trang_thai);
     }
 
     public function test_sai_tien_hoac_phieu_da_huy_duoc_chuyen_doi_soat(): void

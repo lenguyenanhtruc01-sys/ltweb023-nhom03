@@ -59,7 +59,7 @@ Route::middleware('can:view-rental-admin')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/phieu-thue', [PhieuThueController::class, 'index'])->name('rentals.orders');
     // Giỏ hàng gọi bằng fetch trong phiên web (routes/api.php không có phiên đăng nhập của web).
-    Route::post('/dat-thue', [RentalApiController::class, 'store'])->middleware('vai_tro:khach_hang')->name('rentals.store');
+    Route::post('/dat-thue', [RentalApiController::class, 'storeFromCart'])->middleware('vai_tro:khach_hang')->name('rentals.store');
     Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
     Route::post('/phieu-thue/{phieu}/dat-coc', [ThanhToanCocController::class, 'store'])
         ->middleware('throttle:10,1')->name('rentals.deposit.store');

@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CoTrangPhuc;
 use App\Models\PhieuThue;
+use App\Services\DatCocPayOS;
 use App\Services\DatThueTrangPhuc;
+use App\Services\PayOS;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class RentalApiController extends Controller
 {
@@ -92,6 +95,37 @@ class RentalApiController extends Controller
 
     public function store(Request $request, DatThueTrangPhuc $service): JsonResponse
     {
+        return response()->json([
+            'message' => 'Đặt thuê thành công.',
+            'phieu_thue' => $this->taoPhieu($request, $service),
+        ], 201);
+    }
+
+    public function storeFromCart(Request $request, DatThueTrangPhuc $service, DatCocPayOS $datCoc, PayOS $payOS): JsonResponse
+    {
+        $phieu = $this->taoPhieu($request, $service);
+        $trangTiepTheo = route('rentals.orders', [], false);
+        if ($payOS->sanSang() && $phieu->tienCocCanThu() > 0) {
+            try {
+                $giaoDich = $datCoc->batDau($phieu);
+                $trangTiepTheo = route('rentals.deposit.show', $giaoDich, false);
+            } catch (ValidationException) {
+                $request->session()->flash(
+                    'thong_bao',
+                    "Đã tạo phiếu #{$phieu->id}. Chưa mở được mã QR. Bạn có thể bấm Đặt cọc qua QR payOS trên phiếu để thử lại.",
+                );
+            }
+        }
+
+        return response()->json([
+            'message' => 'Đặt thuê thành công.',
+            'phieu_thue' => $phieu,
+            'redirect_url' => $trangTiepTheo,
+        ], 201);
+    }
+
+    private function taoPhieu(Request $request, DatThueTrangPhuc $service): PhieuThue
+    {
         $items = $request->input('items', $request->input('chi_tiet', $request->input('dong')));
         if (! is_array($items) && $request->filled('co_trang_phuc_id')) {
             $items = [[
@@ -121,16 +155,11 @@ class RentalApiController extends Controller
             $data['items']
         );
 
-        $rental = $service->dat(
+        return $service->dat(
             $request->user(),
             CarbonImmutable::createFromFormat('Y-m-d', $data['tu_ngay'])->startOfDay(),
             CarbonImmutable::createFromFormat('Y-m-d', $data['den_ngay'])->startOfDay(),
             $items
         );
-
-        return response()->json([
-            'message' => 'Đặt thuê thành công.',
-            'phieu_thue' => $rental,
-        ], 201);
     }
 }

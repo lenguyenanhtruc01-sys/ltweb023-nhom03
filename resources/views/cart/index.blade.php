@@ -112,7 +112,7 @@
                 →
             </button>
 
-            <p id="cart-checkout-feedback" class="rental-cart-disclaimer" role="status" aria-live="polite"></p>
+            <p id="cart-checkout-feedback" class="cart-date-feedback" role="status"></p>
 
             <a class="rental-cart-continue"
                href="{{ route('costumes.index') }}">
@@ -145,7 +145,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const grandOutput = document.getElementById('cart-grand-total');
 
     const checkoutButton = document.getElementById('cart-checkout-button');
+    const checkoutFeedback = document.getElementById('cart-checkout-feedback');
     const navCount = document.getElementById('cart-nav-count');
+    const bookingUrl = @js(route('rentals.store', [], false));
+    const ordersUrl = @js(route('rentals.orders', [], false));
+    const loginUrl = @js(route('login', [], false));
+    const signedIn = @js(auth()->check());
 
     const money = new Intl.NumberFormat('vi-VN');
 
@@ -165,6 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     let cart = getCart();
+    let submitting = false;
 
     // Lưu dữ liệu giỏ thuê
     function saveCart() {
@@ -302,6 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
         quantityInput.type = 'number';
         quantityInput.min = '1';
         quantityInput.value = item.quantity;
+        quantityInput.disabled = submitting;
 
         const stock = Number(item.stock);
 
@@ -315,6 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
         removeButton.type = 'button';
         removeButton.className = 'rental-cart-item__remove';
         removeButton.textContent = 'Xóa sản phẩm';
+        removeButton.disabled = submitting;
 
         actions.append(quantityLabel, removeButton);
         article.appendChild(actions);
@@ -465,81 +473,96 @@ document.addEventListener('DOMContentLoaded', function () {
 
         }
 
-        const totals = calculateTotals();
+        validateDates();
+        calculateTotals();
 
         updateNavCount();
 
-        updateCheckoutButton();
-    }
-
-    // ===== Gửi giỏ lên máy chủ để tạo phiếu thuê =====
-    const DA_DANG_NHAP = @json(auth()->check());
-    const checkoutFeedback = document.getElementById('cart-checkout-feedback');
-
-    function updateCheckoutButton() {
-        const coHang = getCart().length > 0;
-
-        if (!DA_DANG_NHAP) {
-            checkoutButton.disabled = !coHang;
-            checkoutButton.textContent = 'Đăng nhập để đặt thuê →';
-            return;
-        }
-
-        checkoutButton.disabled = !coHang || !startInput.value || !endInput.value;
-        checkoutButton.textContent = coHang && (!startInput.value || !endInput.value)
-            ? 'Chọn ngày thuê để đặt'
-            : 'Tiến hành đặt thuê →';
+        startInput.disabled = submitting;
+        endInput.disabled = submitting;
+        checkoutButton.disabled = submitting;
+        checkoutButton.textContent = submitting ? 'Đang tạo phiếu thuê…' : 'Tiến hành đặt thuê →';
     }
 
     checkoutButton.addEventListener('click', async function () {
-        if (!DA_DANG_NHAP) {
-            window.location.href = @json(route('login'));
+        if (submitting) {
+            return;
+        }
+        checkoutFeedback.textContent = '';
+        if (cart.length === 0) {
+            checkoutFeedback.textContent = 'Giỏ thuê đang trống. Hãy thêm ít nhất một trang phục trước khi đặt thuê.';
+            return;
+        }
+        if (!validateDates()) {
+            checkoutFeedback.textContent = dateFeedback.textContent;
+            const dateToEdit = !startInput.value || startInput.value < today ? startInput : endInput;
+            dateToEdit.focus();
+            return;
+        }
+        if (!signedIn) {
+            window.location.assign(loginUrl);
             return;
         }
 
-        checkoutButton.disabled = true;
-        checkoutFeedback.textContent = 'Đang gửi yêu cầu đặt thuê...';
+        const booking = {
+            tu_ngay: startInput.value,
+            den_ngay: endInput.value,
+            items: cart.map(item => ({
+                co_trang_phuc_id: Number(item.size_id),
+                so_luong: Number(item.quantity),
+            })),
+        };
+        submitting = true;
+        renderCart();
+        let destination = ordersUrl;
 
         try {
-            const response = await fetch(@json(route('rentals.store')), {
+            const response = await fetch(bookingUrl, {
                 method: 'POST',
                 headers: {
+                    Accept: 'application/json',
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': @json(csrf_token())
+                    'X-CSRF-TOKEN': @js(csrf_token()),
                 },
-                body: JSON.stringify({
-                    tu_ngay: startInput.value,
-                    den_ngay: endInput.value,
-                    items: getCart().map(function (item) {
-                        return { co_trang_phuc_id: Number(item.size_id), so_luong: Number(item.quantity) };
-                    })
-                })
+                body: JSON.stringify(booking),
             });
-            const data = await response.json().catch(function () { return {}; });
-
-            if (response.status === 201) {
-                localStorage.removeItem(STORAGE_KEY);
-                localStorage.removeItem(DATE_KEY);
-                window.location.href = @json(route('rentals.orders'));
+            if (response.status === 401 || response.status === 419) {
+                window.location.assign(loginUrl);
                 return;
             }
-
-            const loi = data.errors ? Object.values(data.errors).flat()[0] : null;
-            checkoutFeedback.textContent = loi
-                || (response.status === 403 ? 'Chỉ tài khoản khách hàng mới đặt thuê được.'
-                : response.status === 419 ? 'Phiên làm việc đã hết, vui lòng tải lại trang.'
-                : 'Không đặt thuê được, vui lòng thử lại.');
-        } catch (e) {
-            checkoutFeedback.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
+            if (response.status === 403) {
+                checkoutFeedback.textContent = 'Hãy dùng tài khoản khách hàng để đặt thuê.';
+                return;
+            }
+            if (response.status === 422) {
+                const result = await response.json();
+                const errors = Object.values(result.errors || {}).flat();
+                checkoutFeedback.textContent = errors[0] || result.message || 'Vui lòng kiểm tra thông tin thuê.';
+                return;
+            }
+            if (response.status !== 201) {
+                throw new Error('Không nhận được xác nhận tạo phiếu.');
+            }
+            const result = await response.json().catch(() => null);
+            destination = result?.redirect_url || ordersUrl;
+        } catch {
+            checkoutFeedback.textContent = 'Chưa nhận được xác nhận. Hãy kiểm tra Phiếu thuê trước khi thử lại.';
+            return;
+        } finally {
+            submitting = false;
+            renderCart();
         }
 
-        updateCheckoutButton();
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(DATE_KEY);
+        } finally {
+            window.location.assign(destination);
+        }
     });
 
     // Xử lý khi thay đổi ngày bắt đầu
     startInput.addEventListener('change', function () {
-        setTimeout(updateCheckoutButton);
 
         endInput.min = this.value || today;
 
@@ -548,21 +571,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         saveDates();
-        validateDates();
         renderCart();
     });
 
     // Xử lý khi thay đổi ngày kết thúc
     endInput.addEventListener('change', function () {
-        setTimeout(updateCheckoutButton);
 
         saveDates();
-        validateDates();
         renderCart();
     });
 
     loadDates();
-    validateDates();
     renderCart();
 
 });
