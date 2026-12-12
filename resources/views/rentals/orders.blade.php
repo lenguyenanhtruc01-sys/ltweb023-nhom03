@@ -210,27 +210,8 @@
                                     Đặt cọc qua QR payOS ({{ number_format($coc, 0, ',', '.') }} ₫)
                                 </button>
                             </form>
-                        @elseif (! $coPayOS && $coc >= \App\Services\ThanhToanVNPay::TIEN_TOI_THIEU)
-                            <form method="post" action="{{ route('rentals.orders.vnpay', $p) }}">
-                                @csrf
-
-                                <button type="submit" class="rental-order-pay">
-                                    Đặt cọc qua VNPay ({{ number_format($coc, 0, ',', '.') }} ₫)
-                                </button>
-                            </form>
-
-                            @php
-                                $linkQr = URL::temporarySignedRoute('thanhtoan.qr', now()->addMinutes(15), ['phieu' => $p]);
-                            @endphp
-                            <details class="rental-order-qr" data-trang-thai="{{ route('rentals.orders.status', $p) }}">
-                                <summary>Thanh toán bằng mã QR (giả lập)</summary>
-                                <div class="rental-order-qr__code" role="img" aria-label="Mã QR thanh toán cọc phiếu #{{ $p->id }}">
-                                    {!! \App\Support\MaQr::svg($linkQr) !!}
-                                </div>
-                                <p>Quét bằng camera điện thoại là cọc được ghi nhận ngay (giả lập, không trừ tiền). Mã hết hạn sau 15 phút, tải lại trang để lấy mã mới.</p>
-                                <p><a href="{{ $linkQr }}" target="_blank" rel="noopener">Không quét được? Mở link thanh toán</a></p>
-                                <p class="rental-order-qr__trang-thai" role="status"></p>
-                            </details>
+                        @elseif ($coc > 0)
+                            <p class="rental-order-footer-note">Vui lòng đặt cọc tại cửa hàng.</p>
                         @endif
 
                         <form
@@ -278,20 +259,4 @@
 
 </section>
 
-    <script>
-        // Khi điện thoại quét mã QR, trang tự báo thành công rồi tải lại để hiện trạng thái Đã cọc.
-        document.querySelectorAll('.rental-order-qr[data-trang-thai]').forEach(function (khung) {
-            var hoi = setInterval(function () {
-                if (!khung.open) return;
-                fetch(khung.dataset.trangThai, { headers: { Accept: 'application/json' } })
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (d) {
-                        if (!d || d.trang_thai === 'cho_coc') return;
-                        clearInterval(hoi);
-                        khung.querySelector('.rental-order-qr__trang-thai').textContent = 'Thanh toán thành công! Đang cập nhật phiếu...';
-                        setTimeout(function () { location.reload(); }, 1500);
-                    });
-            }, 3000);
-        });
-    </script>
 @endsection

@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class DatCocPayOSTest extends TestCase
@@ -93,17 +92,6 @@ class DatCocPayOSTest extends TestCase
         $this->post(route('rentals.deposit.store', $phieu))->assertForbidden();
         $this->getJson(route('rentals.deposit.show', $giaoDich))->assertForbidden();
         Http::assertSentCount(1);
-    }
-
-    public function test_bat_payos_chan_link_qr_gia_lap_cu_va_khong_tao_giao_dich_vnpay_moi(): void
-    {
-        $khach = User::factory()->create();
-        $phieu = $this->taoPhieu($khach);
-        $linkCu = URL::temporarySignedRoute('thanhtoan.qr', now()->addMinutes(15), ['phieu' => $phieu]);
-        $this->get($linkCu)->assertNotFound();
-        $this->actingAs($khach)->from(route('rentals.orders'))->post(route('rentals.orders.vnpay', $phieu))
-            ->assertRedirect(route('rentals.orders'))->assertSessionHasErrors('vnpay');
-        $this->assertSame('cho_coc', $phieu->refresh()->trang_thai);
     }
 
     public function test_sai_tien_hoac_phieu_da_huy_duoc_chuyen_doi_soat(): void

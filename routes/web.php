@@ -9,7 +9,6 @@ use App\Http\Controllers\LichThuDoController;
 use App\Http\Controllers\NhanVien\GiaoNhanController;
 use App\Http\Controllers\PhieuThueController;
 use App\Http\Controllers\ThanhToanCocController;
-use App\Http\Controllers\ThanhToanVNPayController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CostumeController::class, 'index'])->name('home');
@@ -37,11 +36,6 @@ Route::get('/lich-thue', [CostumeController::class, 'available'])->name('rentals
 // Trang giỏ thuê của khách hàng
 Route::view('/gio-hang', 'cart.index')->name('cart.index');
 
-// Ngoài nhóm auth: khách có thể quay lại từ VNPay khi phiên đăng nhập đã hết; kết quả được kiểm bằng chữ ký.
-Route::get('/thanh-toan/vnpay/ket-qua', [ThanhToanVNPayController::class, 'ketQua'])->name('vnpay.return');
-Route::get('/thanh-toan/qr/{phieu}', [ThanhToanVNPayController::class, 'quetQr'])
-    ->middleware('signed')->name('thanhtoan.qr');
-
 Route::middleware('can:view-rental-admin')->group(function () {
     Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');
     Route::get('/quan-tri/kho', [InventoryController::class, 'index'])->name('rentals.inventory');
@@ -67,8 +61,6 @@ Route::middleware('auth')->group(function () {
     // Giỏ hàng gọi bằng fetch trong phiên web (routes/api.php không có phiên đăng nhập của web).
     Route::post('/dat-thue', [RentalApiController::class, 'store'])->middleware('vai_tro:khach_hang')->name('rentals.store');
     Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
-    Route::post('/phieu-thue/{phieu}/thanh-toan-vnpay', [ThanhToanVNPayController::class, 'taoThanhToan'])->name('rentals.orders.vnpay');
-    Route::get('/phieu-thue/{phieu}/trang-thai', [ThanhToanVNPayController::class, 'trangThai'])->name('rentals.orders.status');
     Route::post('/phieu-thue/{phieu}/dat-coc', [ThanhToanCocController::class, 'store'])
         ->middleware('throttle:10,1')->name('rentals.deposit.store');
     Route::get('/dat-coc/{giaoDich}', [ThanhToanCocController::class, 'show'])->name('rentals.deposit.show');
