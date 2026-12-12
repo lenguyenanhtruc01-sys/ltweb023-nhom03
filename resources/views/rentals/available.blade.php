@@ -82,6 +82,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return `{{ rtrim(asset('/'), '/') }}/${String(path).replace(/^\\/+/, '')}`;
     }
 
+    function escapeHtml(value) {
+        const element = document.createElement('span');
+        element.textContent = value == null ? '' : String(value);
+        return element.innerHTML;
+    }
+
     async function search() {
         if (!form.reportValidity()) return;
         if (endInput.value < startInput.value) {
@@ -128,13 +134,16 @@ document.addEventListener('DOMContentLoaded', function () {
             results.innerHTML = data.ket_qua.map(function (item) {
                 const image = getImageUrl(item.anh);
                 const detailUrl = `{{ url('/trang-phuc') }}/${encodeURIComponent(item.slug)}?tu_ngay=${encodeURIComponent(startInput.value)}&den_ngay=${encodeURIComponent(endInput.value)}&co_trang_phuc_id=${item.co_trang_phuc_id}`;
+                const categoryName = escapeHtml(item.danh_muc?.ten || '');
+                const costumeName = escapeHtml(item.ten_mau);
+                const sizeName = escapeHtml(item.co);
                 return `
                     <article class="availability-card">
-                        ${image ? `<img src="${image}" alt="${item.ten_mau}" loading="lazy">` : '<div class="availability-card__placeholder">Không có ảnh</div>'}
+                        ${image ? `<img src="${escapeHtml(image)}" alt="${costumeName}" loading="lazy">` : '<div class="availability-card__placeholder">Không có ảnh</div>'}
                         <div class="availability-card__body">
-                            <span class="availability-card__category">${item.danh_muc?.ten || ''}</span>
-                            <h2>${item.ten_mau}</h2>
-                            <p>Cỡ <strong>${item.co}</strong> · Còn <strong>${item.so_con_trong}</strong> chiếc</p>
+                            <span class="availability-card__category">${categoryName}</span>
+                            <h2>${costumeName}</h2>
+                            <p>Cỡ <strong>${sizeName}</strong> · Còn <strong>${item.so_con_trong}</strong> chiếc</p>
                             <div class="availability-card__price">${money.format(item.gia_thue_ngay)} ₫ <small>/ ngày</small></div>
                             <div class="availability-card__actions">
                                 <a href="${detailUrl}">Xem chi tiết</a>

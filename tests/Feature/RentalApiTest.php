@@ -8,12 +8,187 @@ use App\Models\MauTrangPhuc;
 use App\Models\PhieuThue;
 use App\Models\ChiTietPhieu;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class RentalApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function createRentalFixture(int $stock = 2): array
+    {
+        $category = DanhMuc::create(['ten' => 'Ao dai test', 'slug' => 'ao-dai-test']);
+        $costume = MauTrangPhuc::create([
+            'danh_muc_id' => $category->id,
+            'ten' => 'Ao dai test',
+            'slug' => 'ao-dai-test',
+        ]);
+        $size = CoTrangPhuc::create([
+            'mau_trang_phuc_id' => $costume->id,
+            'co' => 'M',
+            'so_chiec' => $stock,
+            'gia_thue_ngay' => 125000,
+            'tien_coc' => 250000,
+        ]);
+
+        return [$category, $costume, $size];
+    }
+
+    public function test_search_returns_exact_available_quantity_and_filters(): void
+    {
+        [, , $size] = $this->createRentalFixture(3);
+        $start = CarbonImmutable::today()->addDays(20);
+        $end = $start->addDays(2);
+
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$start->toDateString().'&den_ngay='.$end->toDateString().'&co=M&danh_muc=ao-dai-test')
+            ->assertOk()
+            ->assertJson([
+                'tu_ngay' => $start->toDateString(),
+                'den_ngay' => $end->toDateString(),
+                'tong_ket_qua' => 1,
+            ])
+            ->assertJsonPath('ket_qua.0.co_trang_phuc_id', $size->id)
+            ->assertJsonPath('ket_qua.0.so_con_trong', 3)
+            ->assertJsonPath('ket_qua.0.gia_thue_ngay', 125000)
+            ->assertJsonPath('ket_qua.0.trang_thai', 'con_trong');
+    }
+
+    public function test_search_excludes_fully_booked_overlapping_rental(): void
+    {
+        $customer = User::factory()->create(['vai_tro' => 'khach_hang']);
+        [, , $size] = $this->createRentalFixture(1);
+        $existingStart = CarbonImmutable::today()->addDays(30);
+        $existingEnd = $existingStart->addDays(3);
+
+        $rental = PhieuThue::create([
+            'khach_hang_id' => $customer->id,
+            'tu_ngay' => $existingStart->toDateString(),
+            'den_ngay' => $existingEnd->toDateString(),
+            'trang_thai' => 'da_coc',
+        ]);
+        ChiTietPhieu::create([
+            'phieu_thue_id' => $rental->id,
+            'co_trang_phuc_id' => $size->id,
+            'so_luong' => 1,
+            'gia_thue_ngay' => 125000,
+            'tien_coc_moi_chiec' => 250000,
+        ]);
+
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$existingStart->addDay()->toDateString().'&den_ngay='.$existingEnd->subDay()->toDateString())
+            ->assertOk()
+            ->assertJsonPath('tong_ket_qua', 0)
+            ->assertJsonCount(0, 'ket_qua');
+    }
+
+    public function test_invalid_rental_dates_are_rejected(): void
+    {
+        $today = CarbonImmutable::today();
+
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$today->subDay()->toDateString().'&den_ngay='.$today->toDateString())
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('tu_ngay');
+
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$today->addDays(5)->toDateString().'&den_ngay='.$today->addDays(4)->toDateString())
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('den_ngay');
+
+        $this->getJson('/api/tim-trang-trong?tu_ngay=khong-hop-le&den_ngay='.$today->toDateString())
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('tu_ngay');
+    }
+
+    public function test_search_returns_empty_result_for_unknown_category(): void
+    {
+        $this->createRentalFixture();
+        $start = CarbonImmutable::today()->addDays(10);
+        $end = $start->addDay();
+
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$start->toDateString().'&den_ngay='.$end->toDateString().'&danh_muc=khong-ton-tai')
+            ->assertOk()
+            ->assertJsonPath('tong_ket_qua', 0)
+            ->assertExactJson([
+                'tu_ngay' => $start->toDateString(),
+                'den_ngay' => $end->toDateString(),
+                'tong_ket_qua' => 0,
+                'ket_qua' => [],
+            ]);
+    }
+
+    public function test_cleaning_day_blocks_existing_rental_and_following_day(): void
+    {
+        $customer = User::factory()->create(['vai_tro' => 'khach_hang']);
+        [, , $size] = $this->createRentalFixture(1);
+        $existingStart = CarbonImmutable::today()->addDays(40);
+        $existingEnd = $existingStart->addDay();
+
+        $rental = PhieuThue::create([
+            'khach_hang_id' => $customer->id,
+            'tu_ngay' => $existingStart->toDateString(),
+            'den_ngay' => $existingEnd->toDateString(),
+            'trang_thai' => 'dang_thue',
+        ]);
+        ChiTietPhieu::create([
+            'phieu_thue_id' => $rental->id,
+            'co_trang_phuc_id' => $size->id,
+            'so_luong' => 1,
+            'gia_thue_ngay' => 125000,
+            'tien_coc_moi_chiec' => 250000,
+        ]);
+
+        $dayAfterCleaning = $existingEnd->addDay();
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$dayAfterCleaning->toDateString().'&den_ngay='.$dayAfterCleaning->toDateString())
+            ->assertOk()
+            ->assertJsonPath('tong_ket_qua', 0);
+
+        $availableAfterCleaning = $existingEnd->addDays(2);
+        $this->getJson('/api/tim-trang-trong?tu_ngay='.$availableAfterCleaning->toDateString().'&den_ngay='.$availableAfterCleaning->toDateString())
+            ->assertOk()
+            ->assertJsonPath('tong_ket_qua', 1);
+    }
+
+    public function test_duplicate_booking_is_rejected_and_does_not_create_detail_rows(): void
+    {
+        $customer = User::factory()->create(['vai_tro' => 'khach_hang']);
+        [, , $size] = $this->createRentalFixture(1);
+        $start = CarbonImmutable::today()->addDays(50);
+        $end = $start->addDays(2);
+
+        $this->actingAs($customer)->postJson('/api/dat-thue', [
+            'tu_ngay' => $start->toDateString(),
+            'den_ngay' => $end->toDateString(),
+            'items' => [['co_trang_phuc_id' => $size->id, 'so_luong' => 1]],
+        ])->assertCreated();
+
+        $this->postJson('/api/dat-thue', [
+            'tu_ngay' => $start->addDay()->toDateString(),
+            'den_ngay' => $end->addDay()->toDateString(),
+            'items' => [['co_trang_phuc_id' => $size->id, 'so_luong' => 1]],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('mau_thue');
+
+        $this->assertDatabaseCount('phieu_thue', 1);
+        $this->assertDatabaseCount('chi_tiet_phieu', 1);
+    }
+
+    public function test_missing_size_rolls_back_rental_creation(): void
+    {
+        $customer = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $start = CarbonImmutable::today()->addDays(60);
+        $end = $start->addDay();
+
+        $this->actingAs($customer)->postJson('/api/dat-thue', [
+            'tu_ngay' => $start->toDateString(),
+            'den_ngay' => $end->toDateString(),
+            'items' => [['co_trang_phuc_id' => 999999, 'so_luong' => 1]],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('mau_thue');
+
+        $this->assertDatabaseCount('phieu_thue', 0);
+        $this->assertDatabaseCount('chi_tiet_phieu', 0);
+    }
 
     public function test_available_rental_page_is_rendered(): void
     {
