@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\PhieuThue;
+use App\Services\NghiepVuPhieuThue;
 use App\Services\ThanhToanVNPay;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ThanhToanVNPayController extends Controller
 {
@@ -22,16 +25,29 @@ class ThanhToanVNPayController extends Controller
     }
 
     /**
-     * Khách quét mã QR trên trang phiếu bằng điện thoại: link có chữ ký, hết hạn sau 15 phút, nên mở được
-     * trên điện thoại chưa đăng nhập mà người khác không tự tạo được.
+     * Thanh toán QR giả lập để demo: quét mã trên trang phiếu là ghi nhận cọc ngay, không qua cổng nào.
+     * Link có chữ ký và hết hạn sau 15 phút, nên chỉ chủ phiếu (người thấy mã) mới tạo được.
      */
-    public function moTrenDienThoai(Request $request, PhieuThue $phieu, ThanhToanVNPay $vnpay): RedirectResponse
+    public function quetQr(PhieuThue $phieu, NghiepVuPhieuThue $nghiepVu): View
     {
-        if ($phieu->trang_thai !== 'cho_coc') {
-            return redirect()->route('home')->withErrors(['vnpay' => "Phiếu #{$phieu->id} không còn chờ cọc."]);
+        if ($phieu->trang_thai === 'cho_coc') {
+            try {
+                $nghiepVu->xacNhanCoc($phieu, ['ma_giao_dich_coc' => 'QR'.now()->format('YmdHis')]);
+            } catch (ValidationException) {
+                // Lượt quét khác vừa ghi nhận trước; đọc lại trạng thái bên dưới.
+            }
+            $phieu->refresh();
         }
 
-        return redirect()->away($vnpay->taoLienKet($phieu, $request->ip()));
+        return view('thanh-toan.qr-ket-qua', ['phieu' => $phieu]);
+    }
+
+    /** Trang phiếu hỏi trạng thái để tự báo khi điện thoại đã quét mã. */
+    public function trangThai(Request $request, PhieuThue $phieu): JsonResponse
+    {
+        abort_unless($phieu->khach_hang_id === $request->user()->id, 403);
+
+        return response()->json(['trang_thai' => $phieu->trang_thai]);
     }
 
     /** VNPay đưa khách quay lại trang này sau khi thanh toán hoặc bấm hủy. */

@@ -125,23 +125,38 @@ class ThanhToanVNPayTest extends TestCase
         $this->assertSame($this->kyDocLap($q), $q['vnp_SecureHash']);
     }
 
-    public function test_ma_qr_tren_trang_phieu_mo_duoc_vnpay_tren_dien_thoai_chua_dang_nhap(): void
+    public function test_quet_ma_qr_tren_trang_phieu_la_ghi_nhan_coc_ngay(): void
     {
         $phieu = $this->taoPhieu();
 
         $trang = $this->actingAs($this->khach)->get(route('rentals.orders'))->assertOk()->assertSee('<svg', false);
-        preg_match('#https?://[^"\s<]+/thanh-toan/vnpay/mo/'.$phieu->id.'\?[^"\s<]+#', html_entity_decode($trang->getContent()), $khop);
-        $this->assertNotEmpty($khop, 'Trang phiếu phải có link ký sẵn để mở trên điện thoại.');
+        preg_match('#https?://[^"\s<]+/thanh-toan/qr/'.$phieu->id.'\?[^"\s<]+#', html_entity_decode($trang->getContent()), $khop);
+        $this->assertNotEmpty($khop, 'Trang phiếu phải có link ký sẵn trong mã QR.');
+        $this->getJson(route('rentals.orders.status', $phieu))->assertExactJson(['trang_thai' => 'cho_coc']);
 
-        auth()->logout(); // điện thoại không có phiên đăng nhập
-        $this->get($khop[0])->assertRedirectContains('vpcpay.html?');
-
-        $this->get(route('vnpay.mo', $phieu))->assertForbidden(); // thiếu chữ ký
+        $this->get(route('thanhtoan.qr', $phieu))->assertForbidden(); // thiếu chữ ký
         $phieuKhac = $this->taoPhieu();
-        $this->get(str_replace('/mo/'.$phieu->id.'?', '/mo/'.$phieuKhac->id.'?', $khop[0]))->assertForbidden(); // sửa mã phiếu trong link
+        $this->get(str_replace('/qr/'.$phieu->id.'?', '/qr/'.$phieuKhac->id.'?', $khop[0]))->assertForbidden(); // sửa mã phiếu
+        $this->assertSame('cho_coc', $phieuKhac->fresh()->trang_thai);
 
-        $phieu->forceFill(['trang_thai' => 'da_huy'])->save();
-        $this->get($khop[0])->assertRedirect(route('home'))->assertSessionHasErrors('vnpay');
+        auth()->logout(); // điện thoại quét mã không có phiên đăng nhập
+        $this->get($khop[0])->assertOk()->assertSee('Thanh toán thành công');
+        $this->assertSame('da_coc', $phieu->fresh()->trang_thai);
+        $this->assertSame(self::COC, (int) $phieu->fresh()->tien_coc_da_nhan);
+
+        $this->get($khop[0])->assertOk()->assertSee('Thanh toán thành công'); // quét lại không ghi thêm
+
+        $this->actingAs($this->khach)->getJson(route('rentals.orders.status', $phieu))->assertExactJson(['trang_thai' => 'da_coc']);
+        $this->actingAs(User::factory()->create(['vai_tro' => 'khach_hang']))->getJson(route('rentals.orders.status', $phieu))->assertForbidden();
+    }
+
+    public function test_quet_ma_qr_cho_phieu_da_huy_khong_ghi_nhan_coc(): void
+    {
+        $phieu = $this->taoPhieu('da_huy');
+
+        $this->get(\Illuminate\Support\Facades\URL::temporarySignedRoute('thanhtoan.qr', now()->addMinutes(15), ['phieu' => $phieu]))
+            ->assertOk()->assertSee('không còn chờ cọc');
+        $this->assertSame('da_huy', $phieu->fresh()->trang_thai);
     }
 
     public function test_tao_thanh_toan_bi_tu_choi_khi_khong_hop_le(): void
