@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/operations.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/operations.css') }}?v={{ filemtime(public_path('css/operations.css')) }}">
 </head>
 <body class="operations">
     <a class="skip-link" href="#noi-dung">Đến nội dung</a>
