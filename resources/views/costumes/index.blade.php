@@ -3,12 +3,75 @@
 @section('title', 'Danh mục')
 
 @section('content')
-    <header class="catalog-heading">
-        <h1>Thuê trang phục theo ngày</h1>
-        <p>Khám phá áo dài, đồ kỷ yếu, vest và trang phục biểu diễn.</p>
-    </header>
+    
+<section class="catalog-hero" aria-labelledby="catalog-hero-title">
 
-    <form method="get" action="{{ route('costumes.index') }}" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; padding: 1rem; margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem;">
+    {{-- Nội dung giới thiệu --}}
+    <div class="catalog-hero__content">
+
+        <p class="catalog-hero__eyebrow">
+            <span></span>
+            THUÊ TRANG PHỤC THEO NGÀY
+        </p>
+
+        <h1 id="catalog-hero-title" class="catalog-hero__title">
+            Mặc đẹp cho
+            <em>những dịp đáng nhớ.</em>
+        </h1>
+
+        <p class="catalog-hero__description">
+            Tìm kiếm bộ trang phục phù hợp cho những khoảnh khắc
+            đặc biệt. Từ nét duyên dáng của áo dài đến phong cách
+            thanh lịch của vest và trang phục biểu diễn.
+        </p>
+
+        <div class="catalog-hero__actions">
+            <a href="#bo-suu-tap" class="catalog-hero__button">
+                Khám phá bộ sưu tập
+                <span aria-hidden="true">→</span>
+            </a>
+
+            <span class="catalog-hero__note">
+                Lựa chọn trang phục theo phong cách của bạn
+            </span>
+        </div>
+
+        {{-- Các dòng trang phục --}}
+        <div class="catalog-hero__categories">
+            <span>Áo dài</span>
+            <span>Kỷ yếu</span>
+            <span>Vest</span>
+            <span>Biểu diễn</span>
+        </div>
+
+    </div>
+
+    {{-- Hình ảnh trang phục --}}
+    <div class="catalog-hero__visual">
+
+        <div class="catalog-hero__photo">
+            <img
+                src="https://images.unsplash.com/photo-1772443326480-09537b144a91?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=1400"
+                alt="Mẫu áo dài truyền thống Việt Nam"
+                fetchpriority="high"
+            >
+        </div>
+
+        <div class="catalog-hero__photo-label">
+            <span class="catalog-hero__photo-label-small">
+                BEAUTY IN EVERY MOMENT
+            </span>
+            <strong>Nét đẹp riêng của bạn</strong>
+        </div>
+
+        <span class="catalog-hero__decoration" aria-hidden="true"></span>
+
+    </div>
+
+</section>
+
+
+    <form id="bo-suu-tap" method="get" action="{{ route('costumes.index') }}" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; padding: 1rem; margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem;">
         <label style="display: grid; gap: 0.25rem; font-size: 0.875rem; flex: 1; min-width: 12rem;">
             Từ khóa
             <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Tìm áo dài, vest, kỷ yếu..." style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">

@@ -13,7 +13,8 @@ Route::get('/trang-phuc', [CostumeController::class, 'index'])->name('costumes.i
 Route::get('/trang-phuc/{slug}', [CostumeController::class, 'show'])->name('costumes.show');
 
 Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
-
+// Trang giỏ thuê của khách hàng
+Route::view('/gio-hang', 'cart.index')->name('cart.index');
 Route::middleware('can:view-rental-admin')->group(function () {
     Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');
     Route::get('/quan-tri/kho', [InventoryController::class, 'index'])->name('rentals.inventory');

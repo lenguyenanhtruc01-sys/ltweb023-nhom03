@@ -153,3 +153,2236 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
     gap: .75rem;
     max-width: 32rem;
 }
+
+/* ========================================
+   THẺ SẢN PHẨM - COSTUME CARD
+   ======================================== */
+
+/* Bố cục danh sách sản phẩm */
+.costume-grid {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, 16rem), 1fr)
+    );
+    gap: 1.5rem;
+}
+
+/* Khung thẻ sản phẩm */
+.costume-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #eee5e2;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(45, 30, 30, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Hiệu ứng khi rê chuột */
+.costume-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(45, 30, 30, 0.10);
+}
+
+/* Khu vực ảnh */
+.costume-card__image-link {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: #f5f0eb;
+    text-decoration: none;
+}
+
+/* Ảnh sản phẩm */
+.costume-card__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.costume-card:hover .costume-card__image {
+    transform: scale(1.045);
+}
+
+/* Nhãn trên ảnh */
+.costume-card__image-label {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.85rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.94);
+    color: #713b49;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* Ảnh trống */
+.costume-card .image-placeholder {
+    aspect-ratio: 4 / 5;
+    background: #f3ece7;
+    color: #806c65;
+}
+
+/* Nội dung thẻ */
+.costume-card .card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.1rem;
+}
+
+/* Tên danh mục */
+.costume-card .category {
+    margin-bottom: 0.45rem;
+    color: #946b6e;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* Tên trang phục */
+.costume-card .costume-card__title {
+    min-height: 3.3rem;
+    margin: 0 0 1rem;
+    font: 600 1.12rem/1.45 Georgia, serif;
+}
+
+.costume-card__title a {
+    color: #292322;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.costume-card__title a:hover {
+    color: #873f52;
+}
+
+/* Khu vực giá và nút */
+.costume-card__bottom {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid #f0eae7;
+}
+
+/* Giá thuê */
+.costume-card__price .rental-price {
+    color: #873f52;
+    font-size: 1.13rem;
+    font-weight: 700;
+}
+
+.costume-card__price small {
+    display: block;
+    margin-top: 0.15rem;
+    color: #817773;
+    font-size: 0.74rem;
+}
+
+/* Nút xem mẫu */
+.costume-card__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.45rem;
+    background: #813e50;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, gap 0.2s ease;
+}
+
+.costume-card__action:hover {
+    gap: 0.65rem;
+    background: #642d3e;
+    color: #fff;
+}
+
+/* Hiển thị trên điện thoại */
+@media (max-width: 480px) {
+    .costume-grid {
+        gap: 1rem;
+    }
+
+    .costume-card .card-content {
+        padding: 0.9rem;
+    }
+
+    .costume-card__title {
+        font-size: 1rem;
+    }
+
+    .costume-card__action {
+        padding: 0.55rem 0.65rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Cải thiện độ tương phản nút xem mẫu */
+.costume-card .costume-card__action,
+.costume-card .costume-card__action:visited,
+.costume-card .costume-card__action:hover,
+.costume-card .costume-card__action:focus-visible {
+    color: #ffffff;
+}
+
+/* Căn chỉnh tên trang phục */
+.costume-card .costume-card__title {
+    text-align: left;
+    letter-spacing: 0;
+    word-spacing: normal;
+    line-height: 1.45;
+}
+
+/* Hiệu ứng khi người dùng tập trung vào nút */
+.costume-card__action:focus-visible {
+    outline: 3px solid #c99aa4;
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   BANNER TRANG DANH MUC - FASHION BOUTIQUE
+   ========================================== */
+
+.catalog-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    min-height: 30rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    overflow: hidden;
+    border: 1px solid #eadbd4;
+    border-radius: 1.4rem;
+    background: linear-gradient(
+        120deg,
+        #f2e5df 0%,
+        #f8f1eb 55%,
+        #eadbd5 100%
+    );
+}
+
+/* Nội dung bên trái */
+
+.catalog-hero__content {
+    position: relative;
+    z-index: 2;
+    max-width: 36rem;
+}
+
+/* Dòng giới thiệu nhỏ */
+
+.catalog-hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
+    color: #874859;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+}
+
+.catalog-hero__eyebrow span {
+    width: 2rem;
+    height: 1px;
+    background: #874859;
+}
+
+/* Tiêu đề chính */
+
+.catalog-hero__title {
+    max-width: 36rem;
+    margin-bottom: 1.3rem;
+    color: #302522;
+    font-family: Georgia, serif;
+    font-size: clamp(2.7rem, 5.2vw, 4.8rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+}
+
+.catalog-hero__title em {
+    display: block;
+    margin-top: 0.15rem;
+    color: #874355;
+    font-weight: 400;
+}
+
+/* Đoạn mô tả */
+
+.catalog-hero__description {
+    max-width: 31rem;
+    margin-bottom: 1.8rem;
+    color: #6e5b55;
+    font-size: 0.98rem;
+    line-height: 1.85;
+}
+
+/* Nút khám phá */
+
+.catalog-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.catalog-hero__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 0.9rem 1.25rem;
+    border: 1px solid #813e50;
+    border-radius: 0.35rem;
+    background: #813e50;
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.catalog-hero__button:hover {
+    transform: translateY(-2px);
+    background: #642d3e;
+    color: #fff;
+}
+
+.catalog-hero__button span {
+    font-size: 1.15rem;
+}
+
+.catalog-hero__note {
+    max-width: 11rem;
+    color: #806c65;
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+/* Nhóm danh mục */
+
+.catalog-hero__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 2rem;
+}
+
+.catalog-hero__categories span {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid rgba(129, 62, 80, 0.2);
+    border-radius: 2rem;
+    color: #744451;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Hình ảnh bên phải */
+
+.catalog-hero__visual {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    padding: 0 0.5rem 1.5rem;
+}
+
+.catalog-hero__photo {
+    position: relative;
+    width: 100%;
+    max-width: 25rem;
+    margin-inline: auto;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 0.55rem solid rgba(255, 255, 255, 0.65);
+    border-radius: 12rem 12rem 1rem 1rem;
+    background: #e3d0c7;
+    box-shadow: 0 1.2rem 2.8rem rgba(69, 38, 39, 0.13);
+}
+
+.catalog-hero__photo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center 35%;
+}
+
+/* Chú thích nổi trên ảnh */
+
+.catalog-hero__photo-label {
+    position: relative;
+    z-index: 3;
+    width: fit-content;
+    max-width: 90%;
+    margin: -3.3rem 0 0 auto;
+    padding: 1rem 1.3rem;
+    border: 1px solid #eee2dc;
+    border-radius: 0.55rem;
+    background: #fffdf9;
+    box-shadow: 0 0.6rem 1.5rem rgba(69, 38, 39, 0.10);
+}
+
+.catalog-hero__photo-label-small {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: #987579;
+    font-size: 0.59rem;
+    letter-spacing: 0.13em;
+}
+
+.catalog-hero__photo-label strong {
+    color: #70404b;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Hình trang trí */
+
+.catalog-hero__decoration {
+    position: absolute;
+    top: 0;
+    right: -1.5rem;
+    z-index: -1;
+    width: 8rem;
+    aspect-ratio: 1;
+    border: 1px solid rgba(129, 62, 80, 0.18);
+    border-radius: 50%;
+}
+
+.catalog-hero__decoration::before {
+    position: absolute;
+    inset: 1rem;
+    border: 1px solid rgba(129, 62, 80, 0.18);
+    border-radius: 50%;
+    content: "";
+}
+
+/* Responsive cho tablet */
+
+@media (max-width: 768px) {
+    .catalog-hero {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    .catalog-hero__content {
+        max-width: none;
+    }
+
+    .catalog-hero__title {
+        max-width: 34rem;
+    }
+
+    .catalog-hero__visual {
+        width: 100%;
+        max-width: 30rem;
+        margin-inline: auto;
+    }
+}
+
+/* Responsive cho điện thoại */
+
+@media (max-width: 480px) {
+    .catalog-hero {
+        padding: 1.4rem;
+        border-radius: 0.9rem;
+    }
+
+    .catalog-hero__title {
+        font-size: clamp(2.45rem, 11vw, 3.2rem);
+    }
+
+    .catalog-hero__description {
+        font-size: 0.9rem;
+    }
+
+    .catalog-hero__actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catalog-hero__categories {
+        gap: 0.4rem;
+    }
+
+    .catalog-hero__visual {
+        padding-inline: 0;
+    }
+
+    .catalog-hero__photo {
+        max-width: 21rem;
+    }
+
+    .catalog-hero__photo-label {
+        margin-top: -2.5rem;
+    }
+}
+
+/* ==========================================
+   TRANG CHI TIẾT TRANG PHỤC
+   ========================================== */
+
+.costume-breadcrumb {
+    margin-bottom: 2rem;
+    font-size: 0.82rem;
+}
+
+.costume-breadcrumb a {
+    color: #80505c;
+    text-decoration: none;
+}
+
+.costume-breadcrumb a:hover {
+    color: #813e50;
+}
+
+.costume-breadcrumb [aria-current="page"] {
+    color: #332925;
+    font-weight: 600;
+}
+
+/* Bố cục hai cột */
+
+.costume-detail-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+/* Khu vực ảnh */
+
+.costume-detail__gallery {
+    position: sticky;
+    top: 1.5rem;
+    min-width: 0;
+}
+
+.costume-detail__main-photo {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 1px solid #eadbd4;
+    border-radius: 1rem;
+    background: #f0e7e2;
+}
+
+.costume-detail__main-photo > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.2s ease;
+}
+
+.costume-detail__placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: #805b60;
+}
+
+.costume-detail__placeholder span {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+}
+
+.costume-detail__placeholder small {
+    color: #947f78;
+    font-size: 0.8rem;
+}
+
+.costume-detail__photo-tag {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 2rem;
+    background: rgba(255, 253, 249, 0.93);
+    color: #78404e;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+/* Ảnh thu nhỏ */
+
+.costume-gallery__thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1rem;
+}
+
+.costume-gallery__thumb {
+    width: 5.5rem;
+    padding: 0.2rem;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 1px solid #e7d8d2;
+    border-radius: 0.55rem;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.costume-gallery__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.35rem;
+    object-fit: cover;
+}
+
+.costume-gallery__thumb:hover {
+    transform: translateY(-2px);
+}
+
+.costume-gallery__thumb.is-active {
+    border: 2px solid #813e50;
+}
+
+.costume-gallery__thumb:focus-visible {
+    outline: 2px solid #813e50;
+    outline-offset: 3px;
+}
+
+.costume-gallery__note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    color: #806c65;
+    font-size: 0.82rem;
+}
+
+.costume-gallery__note span {
+    color: #a16c79;
+    font-size: 1.2rem;
+}
+
+/* Thông tin sản phẩm */
+
+.costume-detail__information {
+    min-width: 0;
+    padding-top: 0.5rem;
+}
+
+.costume-detail__category {
+    margin-bottom: 0.7rem;
+    color: #94616b;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.costume-detail__title {
+    margin-bottom: 1.3rem;
+    color: #302522;
+    font-family: Georgia, serif;
+    font-size: clamp(2.1rem, 3.7vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+}
+
+.costume-detail__divider {
+    width: 3.5rem;
+    height: 2px;
+    margin-bottom: 1.5rem;
+    background: #874355;
+}
+
+.costume-detail__price-area {
+    margin-bottom: 1.5rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid #ebd9d4;
+    border-radius: 0.75rem;
+    background: #f7efeb;
+}
+
+.costume-detail__price-label {
+    color: #8a6570;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+
+.costume-detail__price {
+    margin-top: 0.4rem;
+    color: #813e50;
+    font-family: Georgia, serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+.costume-detail__price small {
+    color: #806c65;
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.costume-detail__price-note {
+    margin-top: 0.35rem;
+    color: #806c65;
+    font-size: 0.78rem;
+}
+
+.costume-detail__description {
+    margin-bottom: 1.8rem;
+}
+
+.costume-detail__description h2,
+.costume-size-section h2,
+.costume-helper-card h2,
+.costume-discount-card h2 {
+    color: #352a27;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.costume-detail__description p {
+    margin-top: 0.65rem;
+    color: #6e5d57;
+    font-size: 0.92rem;
+    line-height: 1.85;
+}
+
+/* Tiêu đề các khu vực */
+
+.costume-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.costume-section-eyebrow {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #9a717a;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+
+.costume-section-icon {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid #ead9d3;
+    border-radius: 50%;
+    color: #8b5966;
+    font-family: Georgia, serif;
+    font-size: 0.8rem;
+}
+
+.costume-section-description {
+    margin-top: 0.55rem;
+    color: #81736d;
+    font-size: 0.8rem;
+    line-height: 1.7;
+}
+
+/* Bảng kích cỡ */
+
+.costume-size-section {
+    margin-top: 1.7rem;
+}
+
+.costume-size-table-wrap {
+    margin-top: 1rem;
+    overflow-x: auto;
+    border: 1px solid #eadfd9;
+    border-radius: 0.7rem;
+    background: #fff;
+}
+
+.costume-size-table {
+    width: 100%;
+    min-width: 29rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.82rem;
+}
+
+.costume-size-table th {
+    padding: 0.8rem 0.65rem;
+    background: #f5ece7;
+    color: #714551;
+    font-weight: 600;
+}
+
+.costume-size-table td {
+    padding: 0.85rem 0.65rem;
+    border-top: 1px solid #f0e8e3;
+    color: #625650;
+}
+
+.costume-size-table tbody tr:hover {
+    background: #fcf8f5;
+}
+
+.costume-size-badge {
+    display: inline-grid;
+    min-width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid #e9d9d5;
+    border-radius: 0.4rem;
+    background: #f8efec;
+    color: #813e50;
+    font-weight: 700;
+}
+
+.costume-size-price {
+    color: #813e50 !important;
+    font-weight: 700;
+}
+
+.costume-size-empty {
+    padding: 1.2rem !important;
+    color: #806c65 !important;
+    text-align: center;
+}
+
+/* Công cụ gợi ý cỡ */
+
+.costume-helper-card,
+.costume-discount-card {
+    margin-top: 1.5rem;
+    padding: 1.2rem;
+    border: 1px solid #eadbd4;
+    border-radius: 0.85rem;
+    background: #faf5f1;
+}
+
+.costume-helper-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1rem;
+}
+
+.costume-helper-form label {
+    display: grid;
+    gap: 0.35rem;
+    color: #53443f;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.costume-helper-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid #e2d5cf;
+    border-radius: 0.45rem;
+    background: #fff;
+    color: #302522;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.costume-helper-form input:focus {
+    border-color: #965a6b;
+    outline: 2px solid rgba(129, 62, 80, 0.12);
+}
+
+.costume-helper-measurements {
+    grid-column: 1 / -1;
+}
+
+.costume-helper-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: #53443f;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.costume-helper-measurement-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.costume-helper-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    align-self: end;
+    min-height: 2.7rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #813e50;
+    border-radius: 0.45rem;
+    background: #813e50;
+    color: #fff;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.costume-helper-button:hover {
+    background: #642d3e;
+}
+
+.costume-helper-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.costume-helper-result {
+    min-height: 1.4rem;
+    margin-top: 0.85rem;
+    color: #813e50;
+    font-size: 0.84rem;
+    line-height: 1.6;
+}
+
+/* Ưu đãi thuê theo lớp */
+
+.costume-discount-card {
+    background: #f3e8e5;
+}
+
+.costume-discount-card ul {
+    display: grid;
+    gap: 0.65rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.costume-discount-card li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #e7d4d0;
+    color: #62504b;
+    font-size: 0.83rem;
+}
+
+.costume-discount-card li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.costume-discount-card li span {
+    color: #813e50;
+    font-weight: 700;
+}
+
+/* Sản phẩm liên quan */
+
+.costume-related {
+    margin-top: 5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid #eadfd9;
+}
+
+.costume-related__heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.costume-related__heading h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 500;
+    color: #302522;
+}
+
+.costume-related__heading > a {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.45rem;
+    color: #813e50;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .costume-detail-page {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .costume-detail__gallery {
+        position: static;
+    }
+
+    .costume-detail__main-photo {
+        max-height: 36rem;
+    }
+
+    .costume-detail__information {
+        padding-top: 0;
+    }
+
+    .costume-detail__title {
+        font-size: 2.4rem;
+    }
+
+    .costume-related {
+        margin-top: 3rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .costume-detail__main-photo {
+        border-radius: 0.7rem;
+    }
+
+    .costume-detail__title {
+        font-size: 2rem;
+    }
+
+    .costume-gallery__thumb {
+        width: 4.5rem;
+    }
+
+    .costume-helper-card,
+    .costume-discount-card {
+        padding: 1rem;
+    }
+
+    .costume-helper-form {
+        grid-template-columns: 1fr;
+    }
+
+    .costume-helper-measurements {
+        grid-column: auto;
+    }
+
+    .costume-related__heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* ==========================================
+   LỊCH THUÊ TRỰC QUAN
+   ========================================== */
+
+.costume-calendar-card {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #eadbd4;
+    border-radius: 0.85rem;
+    background: #fffdf9;
+}
+
+.rental-calendar__filters {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+}
+
+.rental-calendar__filters label {
+    color: #53443f;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.rental-calendar__filters select {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid #e2d5cf;
+    border-radius: 0.45rem;
+    background: #fff;
+    color: #453833;
+    font: inherit;
+}
+
+.rental-calendar__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.3rem 0 1rem;
+}
+
+.rental-calendar__navigation h3 {
+    margin: 0;
+    color: #40312d;
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.rental-calendar__navigation button {
+    width: 2.3rem;
+    height: 2.3rem;
+    border: 1px solid #eadbd4;
+    border-radius: 50%;
+    background: #f8efeb;
+    color: #813e50;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.rental-calendar__navigation button:hover:not(:disabled) {
+    background: #eedbd9;
+}
+
+.rental-calendar__navigation button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.rental-calendar__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.rental-calendar__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #76665f;
+    font-size: 0.72rem;
+}
+
+.calendar-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+}
+
+.calendar-dot--available {
+    background: #6c9a79;
+}
+
+.calendar-dot--closed {
+    background: #bd7278;
+}
+
+.calendar-dot--past {
+    background: #bcb9b6;
+}
+
+.rental-calendar__weekdays,
+.rental-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.rental-calendar__weekdays {
+    margin-bottom: 0.55rem;
+}
+
+.rental-calendar__weekdays span {
+    padding: 0.45rem 0;
+    color: #987c78;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.rental-calendar__day {
+    display: flex;
+    min-width: 0;
+    min-height: 3.6rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.2rem;
+    border: 1px solid #e5eee6;
+    border-radius: 0.5rem;
+    background: #edf5ee;
+    color: #386b4b;
+}
+
+.rental-calendar__day-number {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.rental-calendar__day small {
+    font-size: 0.58rem;
+    line-height: 1.2;
+}
+
+.rental-calendar__day--closed {
+    border-color: #f0dddd;
+    background: #f9eaea;
+    color: #a44c53;
+}
+
+.rental-calendar__day--past {
+    border-color: #eeeeec;
+    background: #f0efed;
+    color: #aaa5a0;
+}
+
+.rental-calendar__day--today {
+    outline: 2px solid #9a6572;
+    outline-offset: 1px;
+}
+
+.rental-calendar__empty {
+    min-height: 3.6rem;
+}
+
+.rental-calendar__message {
+    min-height: 1.4rem;
+    margin-top: 1rem;
+    color: #704450;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.rental-calendar__note {
+    margin-top: 0.6rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #eee5df;
+    color: #887b75;
+    font-size: 0.72rem;
+    line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+    .costume-calendar-card {
+        padding: 0.9rem;
+    }
+
+    .rental-calendar__weekdays,
+    .rental-calendar__grid {
+        gap: 0.25rem;
+    }
+
+    .rental-calendar__day {
+        min-height: 3rem;
+        border-radius: 0.35rem;
+    }
+
+    .rental-calendar__day-number {
+        font-size: 0.8rem;
+    }
+
+    .rental-calendar__day small {
+        font-size: 0.5rem;
+    }
+
+    .rental-calendar__legend {
+        gap: 0.65rem;
+    }
+
+    .rental-calendar__legend span {
+        font-size: 0.66rem;
+    }
+}
+
+/* ==========================================
+   GIỎ THUÊ - RENTAL CART
+   ========================================== */
+
+.rental-cart-page {
+    padding: 1.5rem 0 4rem;
+    color: #382d29;
+}
+
+.rental-cart-heading {
+    margin-bottom: 2.2rem;
+    padding: 2.5rem;
+    border: 1px solid #eadbd4;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, #f5eae4, #fbf5ef);
+}
+
+.rental-cart-heading h1 {
+    margin: 0.5rem 0;
+    color: #382d29;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 500;
+}
+
+.rental-cart-heading p {
+    max-width: 38rem;
+    margin: 0;
+    color: #806c65;
+    line-height: 1.7;
+}
+
+.rental-cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.8fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.rental-cart-products,
+.rental-cart-summary {
+    padding: 1.5rem;
+    border: 1px solid #eadfd9;
+    border-radius: 0.9rem;
+    background: #fff;
+}
+
+.rental-cart-products h2,
+.rental-cart-summary h2 {
+    margin: 0 0 1.3rem;
+    color: #49352f;
+    font-family: Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 500;
+}
+
+/* Giỏ hàng trống */
+
+.rental-cart-empty {
+    display: flex;
+    min-height: 19rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+    border: 1px dashed #e5d5cf;
+    border-radius: 0.7rem;
+    background: #fdfaf7;
+    text-align: center;
+}
+
+.rental-cart-empty-icon {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: #f3e7e3;
+    color: #813e50;
+    font-size: 2rem;
+}
+
+.rental-cart-empty h3 {
+    margin: 0 0 0.5rem;
+    color: #49352f;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.rental-cart-empty p {
+    max-width: 25rem;
+    margin: 0 0 1.2rem;
+    color: #83736d;
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.rental-cart-empty a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.8rem 1.2rem;
+    border-radius: 0.4rem;
+    background: #813e50;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.rental-cart-empty a:hover {
+    background: #642d3e;
+}
+
+/* Thông tin ngày thuê */
+
+.rental-cart-date {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.4rem;
+}
+
+.rental-cart-date label {
+    margin-top: 0.45rem;
+    color: #65534c;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.rental-cart-date input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid #e4d8d2;
+    border-radius: 0.45rem;
+    background: #fdfbf9;
+    color: #49352f;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.rental-cart-date input:focus {
+    border-color: #965a6b;
+    outline: 2px solid rgba(129, 62, 80, 0.12);
+}
+
+/* Các dòng tổng kết */
+
+.rental-cart-summary-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #f0e9e5;
+    color: #75655e;
+    font-size: 0.84rem;
+}
+
+.rental-cart-summary-line strong {
+    color: #49352f;
+    font-size: 0.9rem;
+    text-align: right;
+}
+
+.rental-cart-summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 0.55rem;
+    background: #f6ece8;
+    color: #60414a;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.rental-cart-summary-total strong {
+    color: #813e50;
+    font-size: 1.1rem;
+    text-align: right;
+}
+
+/* Chú thích */
+
+.rental-cart-disclaimer {
+    margin: 1rem 0;
+    color: #8b7c75;
+    font-size: 0.73rem;
+    line-height: 1.7;
+}
+
+/* Nút đặt thuê */
+
+.rental-cart-checkout {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 1px solid #813e50;
+    border-radius: 0.45rem;
+    background: #813e50;
+    color: #fff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.rental-cart-checkout:hover:not(:disabled) {
+    background: #642d3e;
+}
+
+.rental-cart-checkout:disabled {
+    border-color: #cbb9b7;
+    background: #cbb9b7;
+    color: #fff;
+    cursor: not-allowed;
+}
+
+.rental-cart-continue {
+    display: block;
+    margin-top: 1rem;
+    color: #813e50;
+    font-size: 0.82rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.rental-cart-continue:hover {
+    text-decoration: underline;
+}
+
+/* Responsive tablet */
+
+@media (max-width: 768px) {
+    .rental-cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-cart-summary {
+        order: -1;
+    }
+
+    .rental-cart-heading {
+        padding: 1.7rem;
+    }
+}
+
+/* Responsive điện thoại */
+
+@media (max-width: 480px) {
+    .rental-cart-page {
+        padding-top: 0.8rem;
+    }
+
+    .rental-cart-heading {
+        padding: 1.3rem;
+        border-radius: 0.7rem;
+    }
+
+    .rental-cart-products,
+    .rental-cart-summary {
+        padding: 1rem;
+    }
+
+    .rental-cart-products h2,
+    .rental-cart-summary h2 {
+        font-size: 1.25rem;
+    }
+
+    .rental-cart-empty {
+        min-height: 16rem;
+        padding: 1.2rem;
+    }
+}
+
+/* CHỌN SẢN PHẨM ĐỂ THÊM VÀO GIỎ */
+
+.costume-add-cart {
+    margin-top: 1.4rem;
+    padding: 1.25rem;
+    border: 1px solid #eadbd4;
+    border-radius: 0.8rem;
+    background: #fdf8f4;
+}
+
+.costume-add-cart h2 {
+    margin-bottom: 0.45rem;
+    color: #49352f;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.costume-add-cart > p {
+    margin-bottom: 1rem;
+    color: #81736d;
+    font-size: 0.82rem;
+}
+
+.costume-add-cart form {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.costume-add-cart form label {
+    margin-top: 0.4rem;
+    color: #65534c;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.costume-add-cart select,
+.costume-add-cart input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid #e2d5cf;
+    border-radius: 0.45rem;
+    background: #fff;
+    color: #49352f;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.costume-add-cart select:focus,
+.costume-add-cart input:focus {
+    border-color: #965a6b;
+    outline: 2px solid rgba(129, 62, 80, 0.12);
+}
+
+.costume-add-cart__button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+    padding: 0.9rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: #813e50;
+    color: #fff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.costume-add-cart__button:hover {
+    background: #642d3e;
+}
+
+.costume-add-cart__feedback {
+    min-height: 1.2rem;
+    margin: 0.2rem 0 0;
+    color: #39734e;
+    font-size: 0.82rem;
+}
+
+/* ==========================================
+   SẢN PHẨM TRONG GIỎ THUÊ
+   ========================================== */
+
+.rental-cart-item {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #eee5df;
+}
+
+.rental-cart-item:first-child {
+    padding-top: 0;
+}
+
+.rental-cart-item__image {
+    display: block;
+    width: 6rem;
+    height: 7rem;
+    border-radius: 0.55rem;
+    background: #f3eae5;
+    object-fit: cover;
+}
+
+.rental-cart-item__information {
+    min-width: 0;
+}
+
+.rental-cart-item__information h3 {
+    margin: 0 0 0.5rem;
+    color: #49352f;
+    font-family: Georgia, serif;
+    font-size: 1.08rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.rental-cart-item__information p {
+    margin: 0.3rem 0;
+    color: #81736d;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.rental-cart-item__actions {
+    display: grid;
+    justify-items: end;
+    gap: 0.65rem;
+}
+
+.rental-cart-item__actions label {
+    display: grid;
+    gap: 0.35rem;
+    color: #75655e;
+    font-size: 0.75rem;
+}
+
+.rental-cart-item__actions input {
+    width: 4.5rem;
+    padding: 0.5rem;
+    border: 1px solid #e2d5cf;
+    border-radius: 0.4rem;
+    color: #49352f;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.rental-cart-item__remove {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #a44c53;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.rental-cart-item__remove:hover {
+    text-decoration: underline;
+}
+
+.cart-date-feedback {
+    margin: 0.25rem 0 0.5rem;
+    color: #806c65;
+    font-size: 0.74rem;
+    line-height: 1.6;
+}
+
+.cart-nav-count {
+    display: inline-grid;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    place-items: center;
+    margin-left: 0.2rem;
+    padding: 0 0.2rem;
+    border-radius: 50%;
+    background: #813e50;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .rental-cart-item {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .rental-cart-item__image {
+        width: 4.5rem;
+        height: 5.5rem;
+    }
+
+    .rental-cart-item__actions {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+}
+
+/* ==========================================
+   LỊCH SỬ PHIẾU THUÊ CỦA KHÁCH HÀNG
+   ========================================== */
+
+.my-rentals-page {
+    padding: 1.5rem 0 4rem;
+}
+
+.my-rentals-heading {
+    margin-bottom: 1.6rem;
+    padding: 2.3rem;
+    border: 1px solid #eadbd4;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, #f5eae4, #fbf5ef);
+}
+
+.my-rentals-heading h1 {
+    margin: 0.5rem 0;
+    color: #382d29;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 500;
+}
+
+.my-rentals-heading p {
+    max-width: 38rem;
+    margin: 0;
+    color: #806c65;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+/* Thống kê nhanh */
+
+.my-rentals-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.my-rentals-stat {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.2rem;
+    border: 1px solid #eadfd9;
+    border-radius: 0.8rem;
+    background: #fff;
+}
+
+.my-rentals-stat__label {
+    color: #81736d;
+    font-size: 0.8rem;
+}
+
+.my-rentals-stat strong {
+    color: #813e50;
+    font-family: Georgia, serif;
+    font-size: 1.9rem;
+    font-weight: 600;
+}
+
+/* Tiêu đề lịch sử */
+
+.my-rentals-list__heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.3rem;
+}
+
+.my-rentals-list__heading h2 {
+    margin: 0;
+    color: #382d29;
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 500;
+}
+
+.my-rentals-explore {
+    color: #813e50;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.my-rentals-explore:hover {
+    text-decoration: underline;
+}
+
+/* Thẻ phiếu thuê */
+
+.rental-order-card {
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+    border: 1px solid #eadfd9;
+    border-radius: 0.85rem;
+    background: #fff;
+    transition: box-shadow 0.2s ease;
+}
+
+.rental-order-card:hover {
+    box-shadow: 0 8px 22px rgba(55, 35, 30, 0.06);
+}
+
+.rental-order-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem;
+    border-bottom: 1px solid #f0e9e5;
+    background: #fdfaf7;
+}
+
+.rental-order-code {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.rental-order-code span {
+    color: #98777b;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.rental-order-code strong {
+    color: #813e50;
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+}
+
+.rental-order-code small {
+    color: #8a7c75;
+    font-size: 0.73rem;
+}
+
+/* Nhãn trạng thái */
+
+.rental-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.8rem;
+    border-radius: 2rem;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.rental-status--pending {
+    background: #fff2d8;
+    color: #98671e;
+}
+
+.rental-status--deposited {
+    background: #e9f1ff;
+    color: #41699e;
+}
+
+.rental-status--renting {
+    background: #e7f3e9;
+    color: #37764b;
+}
+
+.rental-status--returned {
+    background: #e7f3e9;
+    color: #37764b;
+}
+
+.rental-status--late,
+.rental-status--damaged {
+    background: #fae7e6;
+    color: #a3484c;
+}
+
+.rental-status--cancelled {
+    background: #efeeec;
+    color: #77716b;
+}
+
+.rental-status--default {
+    background: #f0eeeb;
+    color: #655c56;
+}
+
+/* Danh sách trang phục trong phiếu */
+
+.rental-order-products {
+    display: grid;
+    gap: 0;
+    padding: 0.4rem 1.4rem;
+}
+
+.rental-order-product {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid #f3ece8;
+}
+
+.rental-order-product:last-child {
+    border-bottom: 0;
+}
+
+.rental-order-product__icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.65rem;
+    background: #f6ece7;
+    color: #813e50;
+    font-size: 1.1rem;
+}
+
+.rental-order-product__info {
+    min-width: 0;
+}
+
+.rental-order-product__info h3 {
+    margin: 0 0 0.35rem;
+    color: #49352f;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.rental-order-product__info p {
+    margin: 0.25rem 0;
+    color: #7b6c65;
+    font-size: 0.79rem;
+}
+
+.rental-order-product__info small {
+    color: #98717a;
+    font-size: 0.73rem;
+}
+
+/* Khoảng thời gian thuê */
+
+.rental-order-period {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.3rem;
+    margin: 0 1.4rem;
+    padding: 1rem 0;
+    border-top: 1px solid #f0e9e5;
+    border-bottom: 1px solid #f0e9e5;
+}
+
+.rental-order-period > div {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.rental-order-period > div > span {
+    color: #98777b;
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.rental-order-period > div > strong {
+    color: #49352f;
+    font-size: 0.85rem;
+}
+
+.rental-order-period__arrow {
+    color: #b08b91;
+}
+
+.rental-order-quantity {
+    margin-left: auto;
+}
+
+/* Thông tin thanh toán */
+
+.rental-order-payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 1.2rem 1.4rem;
+}
+
+.rental-order-payment > div {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.rental-order-payment span {
+    color: #81736d;
+    font-size: 0.73rem;
+}
+
+.rental-order-payment strong {
+    color: #49352f;
+    font-size: 0.86rem;
+}
+
+.rental-order-money-positive {
+    color: #398052 !important;
+}
+
+.rental-order-money-warning {
+    color: #a34b4b !important;
+}
+
+/* Chân phiếu và nút hủy */
+
+.rental-order-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 1.4rem;
+    border-top: 1px solid #f0e9e5;
+    background: #fdfbf9;
+}
+
+.rental-order-footer-note {
+    color: #8a7c75;
+    font-size: 0.75rem;
+}
+
+.rental-order-cancel {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #b75c63;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: #a3484c;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.rental-order-cancel:hover {
+    background: #fae7e6;
+}
+
+/* Trạng thái chưa có phiếu */
+
+.my-rentals-empty {
+    display: flex;
+    min-height: 19rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+    border: 1px dashed #e5d5cf;
+    border-radius: 0.85rem;
+    background: #fdfaf7;
+    text-align: center;
+}
+
+.my-rentals-empty__icon {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: #f3e7e3;
+    color: #813e50;
+    font-size: 2rem;
+}
+
+.my-rentals-empty h2 {
+    margin-bottom: 0.5rem;
+    color: #49352f;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.my-rentals-empty p {
+    max-width: 27rem;
+    margin-bottom: 1.2rem;
+    color: #83736d;
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+
+.my-rentals-empty a {
+    padding: 0.8rem 1.2rem;
+    border-radius: 0.4rem;
+    background: #813e50;
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.my-rentals-empty a:hover {
+    background: #642d3e;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .my-rentals-heading {
+        padding: 1.7rem;
+    }
+
+    .my-rentals-overview {
+        gap: 0.7rem;
+    }
+
+    .my-rentals-stat {
+        padding: 0.9rem;
+    }
+
+    .rental-order-period {
+        gap: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .my-rentals-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .my-rentals-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .my-rentals-list__heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .rental-order-card__header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+    .rental-order-products {
+        padding-inline: 1rem;
+    }
+
+    .rental-order-period {
+        margin-inline: 1rem;
+        gap: 0.7rem;
+    }
+
+    .rental-order-quantity {
+        margin-left: 0;
+    }
+
+    .rental-order-payment {
+        gap: 1rem;
+        padding-inline: 1rem;
+    }
+
+    .rental-order-card__footer {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-inline: 1rem;
+    }
+
+    .my-rentals-empty {
+        padding: 1.3rem;
+    }
+}
