@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\YeuCauVaiTro;
+use App\Http\Middleware\YeuCauVaiTro; 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
