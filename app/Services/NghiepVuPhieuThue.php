@@ -23,9 +23,10 @@ class NghiepVuPhieuThue
         $this->chuyenTrangThai($phieu, 'cho_coc', ['trang_thai' => 'da_huy', 'huy_luc' => now()]);
     }
 
-    public function xacNhanCoc(PhieuThue $phieu): void
+    /** $them: cột ghi kèm, ví dụ mã giao dịch khi cọc qua MoMo. */
+    public function xacNhanCoc(PhieuThue $phieu, array $them = []): void
     {
-        $this->chuyenTrangThai($phieu, 'cho_coc', [
+        $this->chuyenTrangThai($phieu, 'cho_coc', $them + [
             'trang_thai' => 'da_coc',
             'tien_coc_da_nhan' => $phieu->tienCocCanThu(),
             'coc_luc' => now(),
