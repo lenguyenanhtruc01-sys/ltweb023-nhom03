@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CostumeController;
 use App\Http\Controllers\LichThuDoController;
@@ -15,7 +16,22 @@ Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
 
 Route::middleware('can:view-rental-admin')->group(function () {
     Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');
-    Route::get('/quan-tri/kho', [AdminDashboardController::class, 'inventory'])->name('rentals.inventory');
+    Route::get('/quan-tri/kho', [InventoryController::class, 'index'])->name('rentals.inventory');
+
+    Route::post('/quan-tri/danh-muc', [InventoryController::class, 'storeCategory'])->name('admin.categories.store');
+    Route::put('/quan-tri/danh-muc/{danhMuc}', [InventoryController::class, 'updateCategory'])->name('admin.categories.update');
+    Route::delete('/quan-tri/danh-muc/{danhMuc}', [InventoryController::class, 'destroyCategory'])->name('admin.categories.destroy');
+
+    Route::post('/quan-tri/mau-trang-phuc', [InventoryController::class, 'storeCostume'])->name('admin.costumes.store');
+    Route::put('/quan-tri/mau-trang-phuc/{mauTrangPhuc}', [InventoryController::class, 'updateCostume'])->name('admin.costumes.update');
+    Route::delete('/quan-tri/mau-trang-phuc/{mauTrangPhuc}', [InventoryController::class, 'destroyCostume'])->name('admin.costumes.destroy');
+
+    Route::post('/quan-tri/mau-trang-phuc/{mauTrangPhuc}/co', [InventoryController::class, 'storeSize'])->name('admin.sizes.store');
+    Route::put('/quan-tri/co-trang-phuc/{coTrangPhuc}', [InventoryController::class, 'updateSize'])->name('admin.sizes.update');
+    Route::delete('/quan-tri/co-trang-phuc/{coTrangPhuc}', [InventoryController::class, 'destroySize'])->name('admin.sizes.destroy');
+
+    Route::post('/quan-tri/mau-trang-phuc/{mauTrangPhuc}/anh', [InventoryController::class, 'storeImages'])->name('admin.images.store');
+    Route::delete('/quan-tri/anh-mau/{anhMau}', [InventoryController::class, 'destroyImage'])->name('admin.images.destroy');
 });
 
 Route::middleware('auth')->group(function () {

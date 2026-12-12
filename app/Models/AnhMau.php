@@ -9,6 +9,8 @@ class AnhMau extends Model
 {
     protected $table = 'anh_mau';
 
+    protected $fillable = ['mau_trang_phuc_id', 'duong_dan', 'mo_ta_anh', 'thu_tu'];
+
     public function mauTrangPhuc(): BelongsTo
     {
         return $this->belongsTo(MauTrangPhuc::class, 'mau_trang_phuc_id');

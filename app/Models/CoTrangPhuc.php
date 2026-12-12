@@ -10,6 +10,8 @@ class CoTrangPhuc extends Model
 {
     protected $table = 'co_trang_phuc';
 
+    protected $fillable = ['mau_trang_phuc_id', 'co', 'so_chiec', 'gia_thue_ngay', 'tien_coc'];
+
     public function mauTrangPhuc(): BelongsTo
     {
         return $this->belongsTo(MauTrangPhuc::class, 'mau_trang_phuc_id');

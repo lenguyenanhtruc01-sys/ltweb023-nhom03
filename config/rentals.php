@@ -15,4 +15,11 @@ return [
 
     // Nhắc khách khi phiếu đang thuê còn từng này ngày (hoặc ít hơn) đến hạn trả.
     'nhac_han_truoc_ngay' => 1,
+
+    // Chính sách ưu đãi thuê theo lớp (số bộ tối thiểu => phần trăm giảm giá tiền thuê).
+    'uu_dai_thue_theo_lop' => [
+        10 => 10,
+        20 => 15,
+        35 => 20,
+    ],
 ];

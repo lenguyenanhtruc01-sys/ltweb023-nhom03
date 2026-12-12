@@ -9,6 +9,8 @@ class DanhMuc extends Model
 {
     protected $table = 'danh_muc';
 
+    protected $fillable = ['ten', 'slug'];
+
     public function mauTrangPhuc(): HasMany
     {
         return $this->hasMany(MauTrangPhuc::class, 'danh_muc_id');
