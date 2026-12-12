@@ -200,12 +200,12 @@
 
                     @if ($p->trang_thai === 'cho_coc')
 
-                        @if (($coc = $p->tienCocCanThu()) >= \App\Services\ThanhToanMoMo::TIEN_TOI_THIEU)
-                            <form method="post" action="{{ route('rentals.orders.momo', $p) }}">
+                        @if (($coc = $p->tienCocCanThu()) >= \App\Services\ThanhToanVNPay::TIEN_TOI_THIEU)
+                            <form method="post" action="{{ route('rentals.orders.vnpay', $p) }}">
                                 @csrf
 
-                                <button type="submit" class="rental-order-momo">
-                                    Đặt cọc qua MoMo ({{ number_format($coc, 0, ',', '.') }} ₫)
+                                <button type="submit" class="rental-order-pay">
+                                    Đặt cọc qua VNPay ({{ number_format($coc, 0, ',', '.') }} ₫)
                                 </button>
                             </form>
                         @endif

@@ -6,7 +6,7 @@ use App\Http\Controllers\CostumeController;
 use App\Http\Controllers\LichThuDoController;
 use App\Http\Controllers\NhanVien\GiaoNhanController;
 use App\Http\Controllers\PhieuThueController;
-use App\Http\Controllers\ThanhToanMoMoController;
+use App\Http\Controllers\ThanhToanVNPayController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CostumeController::class, 'index'])->name('home');
@@ -17,8 +17,8 @@ Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
 // Trang giỏ thuê của khách hàng
 Route::view('/gio-hang', 'cart.index')->name('cart.index');
 
-// Ngoài nhóm auth: khách có thể quay lại từ MoMo khi phiên đăng nhập đã hết; kết quả được kiểm bằng chữ ký.
-Route::get('/thanh-toan/momo/ket-qua', [ThanhToanMoMoController::class, 'ketQua'])->name('momo.return');
+// Ngoài nhóm auth: khách có thể quay lại từ VNPay khi phiên đăng nhập đã hết; kết quả được kiểm bằng chữ ký.
+Route::get('/thanh-toan/vnpay/ket-qua', [ThanhToanVNPayController::class, 'ketQua'])->name('vnpay.return');
 
 Route::middleware('can:view-rental-admin')->group(function () {
     Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');
@@ -43,7 +43,7 @@ Route::middleware('can:view-rental-admin')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/phieu-thue', [PhieuThueController::class, 'index'])->name('rentals.orders');
     Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
-    Route::post('/phieu-thue/{phieu}/thanh-toan-momo', [ThanhToanMoMoController::class, 'taoThanhToan'])->name('rentals.orders.momo');
+    Route::post('/phieu-thue/{phieu}/thanh-toan-vnpay', [ThanhToanVNPayController::class, 'taoThanhToan'])->name('rentals.orders.vnpay');
     Route::get('/lich-thu-do', [LichThuDoController::class, 'index'])->name('fittings.index');
     Route::post('/lich-thu-do', [LichThuDoController::class, 'store'])->name('fittings.store');
 });

@@ -28,14 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // MoMo sandbox. Giá trị mặc định là bộ khóa test công khai trong mã mẫu của MoMo
-    // (github.com/momo-wallet/payment); khóa thật phải đặt qua biến môi trường.
-    'momo' => [
-        'endpoint' => env('MOMO_ENDPOINT', 'https://test-payment.momo.vn/v2/gateway/api/create'),
-        'query_endpoint' => env('MOMO_QUERY_ENDPOINT', 'https://test-payment.momo.vn/v2/gateway/api/query'),
-        'partner_code' => env('MOMO_PARTNER_CODE', 'MOMO'),
-        'access_key' => env('MOMO_ACCESS_KEY', 'F8BBA842ECF85'),
-        'secret_key' => env('MOMO_SECRET_KEY', 'K951B6PE1waDMi640xX08PD3vg6EkVlz'),
+    // VNPay sandbox (API 2.1.0). TmnCode và HashSecret lấy từ email đăng ký merchant sandbox, đặt qua biến môi trường.
+    'vnpay' => [
+        'url' => env('VNPAY_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
+        'tmn_code' => env('VNPAY_TMN_CODE'),
+        'hash_secret' => env('VNPAY_HASH_SECRET'),
     ],
 
     'slack' => [
