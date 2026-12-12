@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Auth\WebAuthController;
 use App\Http\Controllers\CostumeController;
 use App\Http\Controllers\LichThuDoController;
 use App\Http\Controllers\NhanVien\GiaoNhanController;
@@ -12,6 +13,23 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CostumeController::class, 'index'])->name('home');
 Route::get('/trang-phuc', [CostumeController::class, 'index'])->name('costumes.index');
 Route::get('/trang-phuc/{slug}', [CostumeController::class, 'show'])->name('costumes.show');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/dang-nhap', [WebAuthController::class, 'showLogin'])->name('login');
+    Route::post('/dang-nhap', [WebAuthController::class, 'login']);
+    Route::get('/login', [WebAuthController::class, 'showLogin']);
+    Route::post('/login', [WebAuthController::class, 'login']);
+
+    Route::get('/dang-ky', [WebAuthController::class, 'showRegister'])->name('register');
+    Route::post('/dang-ky', [WebAuthController::class, 'register']);
+    Route::get('/register', [WebAuthController::class, 'showRegister']);
+    Route::post('/register', [WebAuthController::class, 'register']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/dang-xuat', [WebAuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [WebAuthController::class, 'logout']);
+});
 
 Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
 // Trang giỏ thuê của khách hàng

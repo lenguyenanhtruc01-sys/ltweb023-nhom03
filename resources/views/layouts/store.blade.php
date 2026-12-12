@@ -178,6 +178,20 @@
                     </a>
                 @endcan
 
+                @guest
+                    <a href="{{ route('login') }}" class="boutique-nav__link">
+                        <span>Đăng nhập</span>
+                    </a>
+                    <a href="{{ route('register') }}" class="boutique-nav__link">
+                        <span>Đăng ký</span>
+                    </a>
+                @else
+                    <form method="post" action="{{ route('logout') }}" class="boutique-logout-form">
+                        @csrf
+                        <button type="submit" class="boutique-nav__link">Đăng xuất</button>
+                    </form>
+                @endguest
+
             </nav>
 
 

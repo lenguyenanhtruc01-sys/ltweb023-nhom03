@@ -2578,6 +2578,61 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
     color: #fff;
 }
 
+.boutique-logout-form {
+    display: inline;
+}
+
+.boutique-nav button.boutique-nav__link {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.auth-card {
+    max-width: 28rem;
+    margin: 3rem auto;
+    padding: 2rem;
+    border: 1px solid #eadbd4;
+    border-radius: 0.75rem;
+    background: #fffdf9;
+}
+
+.auth-form {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem;
+    border: 1px solid #eadbd4;
+    border-radius: 0.4rem;
+}
+
+.auth-form button {
+    margin-top: 0.5rem;
+    padding: 0.7rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: #813e50;
+    color: #fff;
+    cursor: pointer;
+}
+
+.auth-check {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.auth-switch {
+    margin-top: 1.25rem;
+    text-align: center;
+}
+
 /* Số lượng giỏ */
 
 .boutique-cart-count {
