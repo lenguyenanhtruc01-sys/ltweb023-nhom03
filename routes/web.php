@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\CostumeController;
+use App\Http\Controllers\LichThuDoController;
+use App\Http\Controllers\NhanVien\GiaoNhanController;
+use App\Http\Controllers\PhieuThueController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [CostumeController::class, 'index'])->name('home');
+Route::get('/trang-phuc', [CostumeController::class, 'index'])->name('costumes.index');
+Route::get('/trang-phuc/{slug}', [CostumeController::class, 'show'])->name('costumes.show');
+
+Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
+
+Route::middleware('can:view-rental-admin')->group(function () {
+    Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');
+    Route::get('/quan-tri/kho', [InventoryController::class, 'index'])->name('rentals.inventory');
+
+    Route::post('/quan-tri/danh-muc', [InventoryController::class, 'storeCategory'])->name('admin.categories.store');
+    Route::put('/quan-tri/danh-muc/{danhMuc}', [InventoryController::class, 'updateCategory'])->name('admin.categories.update');
+    Route::delete('/quan-tri/danh-muc/{danhMuc}', [InventoryController::class, 'destroyCategory'])->name('admin.categories.destroy');
+
+    Route::post('/quan-tri/mau-trang-phuc', [InventoryController::class, 'storeCostume'])->name('admin.costumes.store');
+    Route::put('/quan-tri/mau-trang-phuc/{mauTrangPhuc}', [InventoryController::class, 'updateCostume'])->name('admin.costumes.update');
+    Route::delete('/quan-tri/mau-trang-phuc/{mauTrangPhuc}', [InventoryController::class, 'destroyCostume'])->name('admin.costumes.destroy');
+
+    Route::post('/quan-tri/mau-trang-phuc/{mauTrangPhuc}/co', [InventoryController::class, 'storeSize'])->name('admin.sizes.store');
+    Route::put('/quan-tri/co-trang-phuc/{coTrangPhuc}', [InventoryController::class, 'updateSize'])->name('admin.sizes.update');
+    Route::delete('/quan-tri/co-trang-phuc/{coTrangPhuc}', [InventoryController::class, 'destroySize'])->name('admin.sizes.destroy');
+
+    Route::post('/quan-tri/mau-trang-phuc/{mauTrangPhuc}/anh', [InventoryController::class, 'storeImages'])->name('admin.images.store');
+    Route::delete('/quan-tri/anh-mau/{anhMau}', [InventoryController::class, 'destroyImage'])->name('admin.images.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/phieu-thue', [PhieuThueController::class, 'index'])->name('rentals.orders');
+    Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
+    Route::get('/lich-thu-do', [LichThuDoController::class, 'index'])->name('fittings.index');
+    Route::post('/lich-thu-do', [LichThuDoController::class, 'store'])->name('fittings.store');
+});
+
+Route::middleware('can:view-rental-staff')->prefix('nhan-vien')->controller(GiaoNhanController::class)
+    ->group(function () {
+        Route::get('/giao-nhan', 'index')->name('rentals.handover');
+        Route::post('/phieu/{phieu}/xac-nhan-coc', 'xacNhanCoc')->name('staff.deposit');
+        Route::post('/phieu/{phieu}/giao', 'giao')->name('staff.deliver');
+        Route::get('/phieu/{phieu}/tra-do', 'formTraDo')->name('staff.return.form');
+        Route::post('/phieu/{phieu}/tra-do', 'traDo')->name('staff.return');
+        Route::post('/lich-thu-do/{lich}/xac-nhan', 'xacNhanLichThu')->name('staff.fitting.confirm');
+    });
