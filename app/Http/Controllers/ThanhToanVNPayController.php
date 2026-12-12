@@ -18,6 +18,20 @@ class ThanhToanVNPayController extends Controller
             return back()->withErrors(['vnpay' => "Phiếu #{$phieu->id} không còn chờ cọc."]);
         }
 
+        // cach=qr: vào thẳng trang quét VNPAY-QR thay vì để khách chọn phương thức.
+        return redirect()->away($vnpay->taoLienKet($phieu, $request->ip(), $request->input('cach') === 'qr' ? 'VNPAYQR' : null));
+    }
+
+    /**
+     * Khách quét mã QR trên trang phiếu bằng điện thoại: link có chữ ký, hết hạn sau 15 phút, nên mở được
+     * trên điện thoại chưa đăng nhập mà người khác không tự tạo được.
+     */
+    public function moTrenDienThoai(Request $request, PhieuThue $phieu, ThanhToanVNPay $vnpay): RedirectResponse
+    {
+        if ($phieu->trang_thai !== 'cho_coc') {
+            return redirect()->route('home')->withErrors(['vnpay' => "Phiếu #{$phieu->id} không còn chờ cọc."]);
+        }
+
         return redirect()->away($vnpay->taoLienKet($phieu, $request->ip()));
     }
 

@@ -2277,6 +2277,26 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
     background: #00478a;
 }
 
+/* Mã QR mở trang thanh toán VNPay trên điện thoại */
+.rental-order-qr {
+    flex-basis: 100%;
+    font-size: 0.78rem;
+}
+
+.rental-order-qr summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #005baa;
+}
+
+.rental-order-qr__code svg {
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin: 0.6rem 0;
+    background: #fff;
+}
+
 /* Trạng thái chưa có phiếu */
 
 .my-rentals-empty {

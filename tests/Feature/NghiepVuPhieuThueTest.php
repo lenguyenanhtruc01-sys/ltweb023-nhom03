@@ -187,10 +187,10 @@ class NghiepVuPhieuThueTest extends TestCase
     public function test_nhac_han_tra_cho_khach(): void
     {
         $this->taoPhieu('dang_thue', ['den_ngay' => '2026-12-11']);
-        $this->actingAs($this->khach)->get(route('home'))->assertOk()->assertSee('sắp đến hạn trả ngày 11/12/2026');
+        $this->assertStringContainsString('sắp đến hạn trả ngày 11/12/2026', $this->chuTrenTrang($this->actingAs($this->khach)->get(route('home'))->assertOk()));
 
         $this->travelTo('2026-12-13 09:00:00');
-        $this->get(route('home'))->assertSee('đã quá hạn trả ngày 11/12/2026');
+        $this->assertStringContainsString('đã quá hạn trả ngày 11/12/2026', $this->chuTrenTrang($this->get(route('home'))));
     }
 
     public function test_dat_va_xac_nhan_lich_thu_do(): void
@@ -204,5 +204,11 @@ class NghiepVuPhieuThueTest extends TestCase
         $this->actingAs($this->nhanVien)->get(route('rentals.handover'))->assertSee('Thử áo dài');
         $this->post(route('staff.fitting.confirm', $lich))->assertRedirect();
         $this->assertSame('da_xac_nhan', $lich->refresh()->trang_thai);
+    }
+
+    /** Chữ hiển thị trên trang, gộp khoảng trắng như trình duyệt, để test không phụ thuộc cách xuống dòng trong HTML. */
+    private function chuTrenTrang(\Illuminate\Testing\TestResponse $trang): string
+    {
+        return preg_replace('/\s+/u', ' ', strip_tags($trang->getContent()));
     }
 }

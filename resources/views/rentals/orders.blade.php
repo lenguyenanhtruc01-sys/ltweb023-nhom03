@@ -208,6 +208,27 @@
                                     Đặt cọc qua VNPay ({{ number_format($coc, 0, ',', '.') }} ₫)
                                 </button>
                             </form>
+
+                            <form method="post" action="{{ route('rentals.orders.vnpay', $p) }}">
+                                @csrf
+                                <input type="hidden" name="cach" value="qr">
+
+                                <button type="submit" class="rental-order-pay">
+                                    Quét mã VNPAY-QR
+                                </button>
+                            </form>
+
+                            @php
+                                $linkDienThoai = URL::temporarySignedRoute('vnpay.mo', now()->addMinutes(15), ['phieu' => $p]);
+                            @endphp
+                            <details class="rental-order-qr">
+                                <summary>Thanh toán trên điện thoại</summary>
+                                <div class="rental-order-qr__code" role="img" aria-label="Mã QR mở trang thanh toán VNPay cho phiếu #{{ $p->id }}">
+                                    {!! \App\Support\MaQr::svg($linkDienThoai) !!}
+                                </div>
+                                <p>Quét bằng camera điện thoại để mở trang thanh toán VNPay. Mã hết hạn sau 15 phút, tải lại trang để lấy mã mới.</p>
+                                <p><a href="{{ $linkDienThoai }}">Hoặc mở link thanh toán</a></p>
+                            </details>
                         @endif
 
                         <form

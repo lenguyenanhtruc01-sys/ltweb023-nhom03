@@ -19,6 +19,8 @@ Route::view('/gio-hang', 'cart.index')->name('cart.index');
 
 // Ngoài nhóm auth: khách có thể quay lại từ VNPay khi phiên đăng nhập đã hết; kết quả được kiểm bằng chữ ký.
 Route::get('/thanh-toan/vnpay/ket-qua', [ThanhToanVNPayController::class, 'ketQua'])->name('vnpay.return');
+Route::get('/thanh-toan/vnpay/mo/{phieu}', [ThanhToanVNPayController::class, 'moTrenDienThoai'])
+    ->middleware('signed')->name('vnpay.mo');
 
 Route::middleware('can:view-rental-admin')->group(function () {
     Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');

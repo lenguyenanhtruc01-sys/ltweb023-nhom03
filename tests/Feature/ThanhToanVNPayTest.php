@@ -125,6 +125,36 @@ class ThanhToanVNPayTest extends TestCase
         $this->assertSame($this->kyDocLap($q), $q['vnp_SecureHash']);
     }
 
+    public function test_chon_qr_thi_vao_thang_trang_vnpay_qr_va_chu_ky_van_dung(): void
+    {
+        $phieu = $this->taoPhieu();
+
+        $url = $this->actingAs($this->khach)->post(route('rentals.orders.vnpay', $phieu), ['cach' => 'qr'])->headers->get('Location');
+        parse_str(parse_url($url, PHP_URL_QUERY), $q);
+
+        $this->assertSame('VNPAYQR', $q['vnp_BankCode']);
+        $this->assertSame($this->kyDocLap($q), $q['vnp_SecureHash']);
+    }
+
+    public function test_ma_qr_tren_trang_phieu_mo_duoc_vnpay_tren_dien_thoai_chua_dang_nhap(): void
+    {
+        $phieu = $this->taoPhieu();
+
+        $trang = $this->actingAs($this->khach)->get(route('rentals.orders'))->assertOk()->assertSee('<svg', false);
+        preg_match('#https?://[^"\s<]+/thanh-toan/vnpay/mo/'.$phieu->id.'\?[^"\s<]+#', html_entity_decode($trang->getContent()), $khop);
+        $this->assertNotEmpty($khop, 'Trang phiếu phải có link ký sẵn để mở trên điện thoại.');
+
+        auth()->logout(); // điện thoại không có phiên đăng nhập
+        $this->get($khop[0])->assertRedirectContains('vpcpay.html?');
+
+        $this->get(route('vnpay.mo', $phieu))->assertForbidden(); // thiếu chữ ký
+        $phieuKhac = $this->taoPhieu();
+        $this->get(str_replace('/mo/'.$phieu->id.'?', '/mo/'.$phieuKhac->id.'?', $khop[0]))->assertForbidden(); // sửa mã phiếu trong link
+
+        $phieu->forceFill(['trang_thai' => 'da_huy'])->save();
+        $this->get($khop[0])->assertRedirect(route('home'))->assertSessionHasErrors('vnpay');
+    }
+
     public function test_tao_thanh_toan_bi_tu_choi_khi_khong_hop_le(): void
     {
         $phieu = $this->taoPhieu();
