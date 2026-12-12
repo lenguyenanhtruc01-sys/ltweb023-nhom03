@@ -11,6 +11,14 @@ use Illuminate\View\View;
 
 class CostumeController extends Controller
 {
+    public function available(Request $request): View
+    {
+        return view('rentals.available', [
+            'categories' => DanhMuc::orderBy('ten')->get(),
+            'availableSizes' => CoTrangPhuc::select('co')->distinct()->orderBy('co')->pluck('co'),
+        ]);
+    }
+
     public function index(Request $request): View
     {
         $filters = $request->validate([

@@ -14,6 +14,18 @@ class DatThueTrangPhuc
 {
     public function dat(User $khach, CarbonImmutable $tuNgay, CarbonImmutable $denNgay, array $items): PhieuThue
     {
+        $today = CarbonImmutable::today();
+        if ($tuNgay->lt($today)) {
+            throw ValidationException::withMessages([
+                'tu_ngay' => 'Ngày thuê không được ở trong quá khứ.',
+            ]);
+        }
+        if ($denNgay->lt($tuNgay)) {
+            throw ValidationException::withMessages([
+                'den_ngay' => 'Ngày trả phải bằng hoặc sau ngày thuê.',
+            ]);
+        }
+
         $normalized = [];
         foreach ($items as $item) {
             $id = (int) ($item['co_trang_phuc_id'] ?? 0);

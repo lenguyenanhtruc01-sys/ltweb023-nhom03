@@ -32,7 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [WebAuthController::class, 'logout']);
 });
 
-Route::view('/lich-thue', 'rentals.calendar')->name('rentals.calendar');
+Route::get('/lich-thue', [CostumeController::class, 'available'])->name('rentals.calendar');
 // Trang giỏ thuê của khách hàng
 Route::view('/gio-hang', 'cart.index')->name('cart.index');
 

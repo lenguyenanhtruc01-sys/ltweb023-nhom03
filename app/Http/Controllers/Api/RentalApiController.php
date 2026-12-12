@@ -18,24 +18,35 @@ class RentalApiController extends Controller
             'tu_ngay' => $request->input('tu_ngay', $request->input('bat_dau', $request->input('start'))),
             'den_ngay' => $request->input('den_ngay', $request->input('ket_thuc', $request->input('end'))),
             'co' => $request->input('co', $request->input('co_size')),
+            'danh_muc' => $request->input('danh_muc', $request->input('danh_muc_slug', $request->input('category'))),
         ]);
 
         $data = $request->validate([
-            'tu_ngay' => ['required', 'date_format:Y-m-d'],
+            'tu_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'den_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:tu_ngay'],
             'co' => ['nullable', 'string', 'max:20'],
             'danh_muc_id' => ['nullable', 'integer', 'exists:danh_muc,id'],
+            'danh_muc' => ['nullable', 'string', 'max:140'],
         ]);
 
         $start = CarbonImmutable::createFromFormat('Y-m-d', $data['tu_ngay'])->startOfDay();
         $end = CarbonImmutable::createFromFormat('Y-m-d', $data['den_ngay'])->startOfDay();
         $sizeFilter = strtoupper(trim((string) ($data['co'] ?? '')));
 
-        $sizes = CoTrangPhuc::with('mauTrangPhuc.danhMuc')
+        $categoryFilter = trim((string) ($data['danh_muc'] ?? ''));
+
+        $sizes = CoTrangPhuc::with([
+            'mauTrangPhuc.danhMuc',
+            'mauTrangPhuc.anh' => fn ($query) => $query->orderBy('thu_tu')->orderBy('id'),
+        ])
             ->when($sizeFilter !== '', fn ($q) => $q->where('co', $sizeFilter))
             ->when(! empty($data['danh_muc_id']), fn ($q) => $q->whereHas(
                 'mauTrangPhuc',
                 fn ($mau) => $mau->where('danh_muc_id', $data['danh_muc_id'])
+            ))
+            ->when($categoryFilter !== '', fn ($q) => $q->whereHas(
+                'mauTrangPhuc.danhMuc',
+                fn ($danhMuc) => $danhMuc->where('slug', $categoryFilter)
             ))
             ->orderBy('mau_trang_phuc_id')
             ->orderBy('co')
@@ -59,6 +70,14 @@ class RentalApiController extends Controller
                     'so_con_trong' => $available,
                     'gia_thue_ngay' => (int) $size->gia_thue_ngay,
                     'tien_coc' => (int) $size->tien_coc,
+                    'slug' => $size->mauTrangPhuc->slug,
+                    'danh_muc' => [
+                        'id' => $size->mauTrangPhuc->danhMuc->id,
+                        'ten' => $size->mauTrangPhuc->danhMuc->ten,
+                        'slug' => $size->mauTrangPhuc->danhMuc->slug,
+                    ],
+                    'anh' => $size->mauTrangPhuc->anh->first()?->duong_dan,
+                    'trang_thai' => 'con_trong',
                 ];
             }
         }
@@ -66,6 +85,7 @@ class RentalApiController extends Controller
         return response()->json([
             'tu_ngay' => $start->toDateString(),
             'den_ngay' => $end->toDateString(),
+            'tong_ket_qua' => count($result),
             'ket_qua' => $result,
         ]);
     }
@@ -86,7 +106,7 @@ class RentalApiController extends Controller
         ]);
 
         $data = $request->validate([
-            'tu_ngay' => ['required', 'date_format:Y-m-d'],
+            'tu_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'den_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:tu_ngay'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.co_trang_phuc_id' => ['required', 'integer', 'distinct'],
