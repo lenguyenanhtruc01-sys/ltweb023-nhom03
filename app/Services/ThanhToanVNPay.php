@@ -35,10 +35,10 @@ class ThanhToanVNPay
     public function __construct(private NghiepVuPhieuThue $nghiepVu) {}
 
     /**
-     * Link sang trang thanh toán VNPay cho toàn bộ tiền cọc của phiếu.
-     * $nganHang: mã vnp_BankCode, ví dụ VNPAYQR để vào thẳng trang quét QR; null để khách tự chọn.
+     * Link sang trang thanh toán VNPay cho toàn bộ tiền cọc của phiếu. Không gửi vnp_BankCode: merchant sandbox
+     * từ chối VNPAYQR (lỗi 76), khách chọn "App Ngân hàng và Ví điện tử (VNPAYQR)" ngay trên trang VNPay.
      */
-    public function taoLienKet(PhieuThue $phieu, string $ipKhach, ?string $nganHang = null): string
+    public function taoLienKet(PhieuThue $phieu, string $ipKhach): string
     {
         $cauHinh = config('services.vnpay');
         if (! $cauHinh['tmn_code'] || ! $cauHinh['hash_secret']) {
@@ -66,7 +66,7 @@ class ThanhToanVNPay
             'vnp_IpAddr' => $ipKhach,
             'vnp_CreateDate' => $bayGio->format('YmdHis'),
             'vnp_ExpireDate' => $bayGio->copy()->addMinutes(15)->format('YmdHis'),
-        ] + array_filter(['vnp_BankCode' => $nganHang]);
+        ];
         $chuoi = $this->chuoiKy($thamSo);
 
         return $cauHinh['url'].'?'.$chuoi.'&vnp_SecureHash='.$this->ky($chuoi);

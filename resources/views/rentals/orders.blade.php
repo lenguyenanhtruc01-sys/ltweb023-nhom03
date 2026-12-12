@@ -209,15 +209,6 @@
                                 </button>
                             </form>
 
-                            <form method="post" action="{{ route('rentals.orders.vnpay', $p) }}">
-                                @csrf
-                                <input type="hidden" name="cach" value="qr">
-
-                                <button type="submit" class="rental-order-pay">
-                                    Quét mã VNPAY-QR
-                                </button>
-                            </form>
-
                             @php
                                 $linkDienThoai = URL::temporarySignedRoute('vnpay.mo', now()->addMinutes(15), ['phieu' => $p]);
                             @endphp

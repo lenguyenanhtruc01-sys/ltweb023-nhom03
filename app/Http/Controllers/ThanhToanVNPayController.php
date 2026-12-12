@@ -18,8 +18,7 @@ class ThanhToanVNPayController extends Controller
             return back()->withErrors(['vnpay' => "Phiếu #{$phieu->id} không còn chờ cọc."]);
         }
 
-        // cach=qr: vào thẳng trang quét VNPAY-QR thay vì để khách chọn phương thức.
-        return redirect()->away($vnpay->taoLienKet($phieu, $request->ip(), $request->input('cach') === 'qr' ? 'VNPAYQR' : null));
+        return redirect()->away($vnpay->taoLienKet($phieu, $request->ip()));
     }
 
     /**
