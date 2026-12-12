@@ -2424,3 +2424,576 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
         padding: 1.3rem;
     }
 }
+
+/* ==================================================
+   HEADER & FOOTER - TIEM THUE DO UED
+   Mau sac: Cream - Burgundy - Ivory
+   Logo: Bieu tuong vay thoi trang
+   ================================================== */
+
+/* ---------------- HEADER ---------------- */
+
+.site-header.boutique-header {
+    position: relative;
+    z-index: 50;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #ead9d3;
+    background: #fffaf6;
+    box-shadow: 0 3px 18px rgba(77, 38, 43, 0.045);
+}
+
+.boutique-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 5.9rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+}
+
+/* Logo */
+
+.boutique-brand {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.75rem;
+    color: #713747;
+    text-decoration: none;
+}
+
+.boutique-brand:hover {
+    color: #813e50;
+}
+
+.boutique-brand__symbol {
+    display: grid;
+    width: 4.1rem;
+    height: 4.1rem;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid #d9b9b4;
+    border-radius: 0.85rem;
+    background: linear-gradient(145deg, #fff4ed, #f3e1db);
+    color: #813e50;
+}
+
+.boutique-brand__symbol svg {
+    display: block;
+    width: 3.55rem;
+    height: 3.55rem;
+}
+
+.boutique-brand__text {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.boutique-brand__text strong {
+    color: #713747;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.boutique-brand__text small {
+    color: #a27678;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    white-space: nowrap;
+}
+
+.boutique-brand__sparkle {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    color: #ad8180;
+    font-size: 1.55rem;
+}
+
+/* Menu điều hướng */
+
+.boutique-nav {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.boutique-nav .boutique-nav__link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 2rem;
+    background: transparent;
+    color: #633843;
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.boutique-nav .boutique-nav__link svg {
+    display: block;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.boutique-nav .boutique-nav__link:hover {
+    background: #f5e9e5;
+    color: #813e50;
+}
+
+.boutique-nav .boutique-nav__link[aria-current="page"] {
+    background: #813e50;
+    color: #fffaf6;
+    font-weight: 600;
+}
+
+.boutique-nav .boutique-nav__link[aria-current="page"]:hover {
+    background: #6c3041;
+    color: #fff;
+}
+
+/* Số lượng giỏ */
+
+.boutique-cart-count {
+    display: inline-grid;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    place-items: center;
+    padding: 0 0.2rem;
+    border: 1px solid #e5c8c5;
+    border-radius: 50%;
+    background: #f2dfdd;
+    color: #813e50;
+    font-size: 0.62rem;
+    font-weight: 700;
+}
+
+.boutique-nav .boutique-nav__link[aria-current="page"] .boutique-cart-count {
+    border-color: #fff;
+    background: #fff;
+    color: #813e50;
+}
+
+/* Tài khoản khi đã đăng nhập */
+
+.boutique-account {
+    display: inline-flex;
+    max-width: 10rem;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 1 auto;
+    padding: 0.45rem 0.7rem;
+    border-left: 1px solid #e8d8d2;
+    color: #713747;
+}
+
+.boutique-account__icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: #f1e1dc;
+}
+
+.boutique-account__icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: #813e50;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+
+.boutique-account__name {
+    overflow: hidden;
+    color: #713747;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Hiệu ứng focus */
+
+.boutique-brand:focus-visible,
+.boutique-nav a:focus-visible {
+    outline: 2px solid #813e50;
+    outline-offset: 3px;
+}
+
+
+/* ---------------- FOOTER ---------------- */
+
+.site-footer.boutique-footer {
+    position: relative;
+    width: 100%;
+    margin-top: 4.5rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background:
+        radial-gradient(ellipse at 5% 100%, rgba(190, 126, 132, 0.17), transparent 35%),
+        linear-gradient(120deg, #773a49 0%, #622f3b 55%, #532833 100%);
+    color: #fff5ef;
+}
+
+/* Họa tiết nền nhẹ */
+
+.boutique-footer::before {
+    position: absolute;
+    top: -7rem;
+    right: 18%;
+    width: 22rem;
+    height: 22rem;
+    border: 1px solid rgba(255, 237, 226, 0.07);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.boutique-footer__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: clamp(1.4rem, 3vw, 3rem);
+    padding-top: 3rem;
+    padding-bottom: 2.8rem;
+}
+
+/* Thương hiệu ở footer */
+
+.boutique-footer__brand {
+    min-width: 0;
+    padding-right: 1rem;
+}
+
+.boutique-footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: #fff8f2;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.boutique-footer__logo-symbol {
+    display: grid;
+    width: 3.8rem;
+    height: 3.8rem;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid rgba(255, 242, 232, 0.65);
+    border-radius: 0.8rem;
+    background: #fff5ee;
+    color: #813e50;
+}
+
+.boutique-footer__logo-symbol svg {
+    width: 3.25rem;
+    height: 3.25rem;
+}
+
+.boutique-footer__brand > p {
+    max-width: 22rem;
+    margin-top: 1.1rem;
+    color: #eddbd5;
+    font-size: 0.82rem;
+    line-height: 1.85;
+}
+
+/* Các cột liên kết */
+
+.boutique-footer__column {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.95rem;
+    padding-left: clamp(0.8rem, 2vw, 1.8rem);
+    border-left: 1px solid rgba(255, 241, 232, 0.32);
+}
+
+.boutique-footer__column h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 0 0.45rem;
+    color: #fff7f1;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.boutique-footer__column h2 span {
+    color: #efd1c8;
+    font-size: 1.3rem;
+}
+
+.boutique-footer__column a,
+.boutique-footer__column > span {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ead8d1;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.boutique-footer__column a::before {
+    color: #d9aeb0;
+    content: "›";
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.boutique-footer__column a:hover {
+    transform: translateX(3px);
+    color: #fff;
+}
+
+/* Thông điệp trang trí */
+
+.boutique-footer__motto {
+    position: relative;
+    display: flex;
+    min-height: 10rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 0.7rem 0.5rem;
+    color: #f8e3dc;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.05rem, 1.55vw, 1.4rem);
+    font-style: italic;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.boutique-footer__motto > strong {
+    font-weight: 500;
+}
+
+.boutique-footer__heart {
+    display: block;
+    margin-top: 0.45rem;
+    color: #f1c9c0;
+    font-family: Georgia, serif;
+    font-size: 2rem;
+}
+
+.boutique-footer__dress {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -1.5rem;
+    width: 4.8rem;
+    height: 6rem;
+    opacity: 0.48;
+    color: #f5d8cd;
+}
+
+/* Dòng bản quyền */
+
+.boutique-footer__bottom {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(255, 244, 237, 0.25);
+    background: rgba(46, 20, 27, 0.13);
+}
+
+.boutique-footer__bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.8rem;
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+}
+
+.boutique-footer__bottom-inner > span {
+    color: #ead6d0;
+    font-size: 0.73rem;
+    line-height: 1.6;
+}
+
+.boutique-footer__signature {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+}
+
+.boutique-footer__signature span {
+    margin-left: 0.35rem;
+    color: #f2c6ba;
+    font-size: 1rem;
+}
+
+
+/* ---------------- RESPONSIVE ---------------- */
+
+@media (max-width: 1100px) {
+
+    .boutique-header__inner {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 0.8rem 1rem;
+    }
+
+    .boutique-nav {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .boutique-account {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+    }
+
+    .boutique-footer__inner {
+        grid-template-columns: 1.2fr 1fr 1fr;
+    }
+
+    .boutique-footer__motto {
+        grid-column: 1 / -1;
+        min-height: 5rem;
+        border-top: 1px solid rgba(255, 241, 232, 0.2);
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .boutique-header__inner {
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
+    }
+
+    .boutique-brand__symbol {
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+
+    .boutique-brand__symbol svg {
+        width: 3.1rem;
+        height: 3.1rem;
+    }
+
+    .boutique-brand__sparkle {
+        display: none;
+    }
+
+    .boutique-nav {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 0.25rem;
+        padding: 0.2rem 0 0.5rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #c6a1a0 transparent;
+    }
+
+    .boutique-nav .boutique-nav__link {
+        min-height: 2.55rem;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .boutique-account {
+        position: static;
+        max-width: 100%;
+        margin-left: auto;
+        padding: 0;
+        border: 0;
+    }
+
+    .boutique-account__name {
+        max-width: 7rem;
+    }
+
+    .boutique-footer__inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem 1rem;
+        padding-top: 2.2rem;
+        padding-bottom: 2rem;
+    }
+
+    .boutique-footer__brand {
+        grid-column: 1 / -1;
+        padding-right: 0;
+    }
+
+    .boutique-footer__column {
+        padding-left: 0.8rem;
+    }
+
+    .boutique-footer__motto {
+        grid-column: 1 / -1;
+        min-height: 5rem;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .boutique-brand__text strong {
+        font-size: 1.02rem;
+    }
+
+    .boutique-brand__text small {
+        font-size: 0.5rem;
+        letter-spacing: 0.09em;
+    }
+
+    .boutique-footer__bottom-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.35rem;
+    }
+
+    .boutique-footer__column h2 {
+        font-size: 1rem;
+    }
+
+    .boutique-footer__column a,
+    .boutique-footer__column > span {
+        font-size: 0.76rem;
+    }
+
+}
