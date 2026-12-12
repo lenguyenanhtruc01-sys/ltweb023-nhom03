@@ -23,7 +23,7 @@ class PhieuThue extends Model
 
     public const CLOSED_STATUSES = ['da_tra', 'tra_tre', 'mat_hong'];
 
-    private const STOCK_STATUSES = ['cho_coc', 'da_coc', 'dang_thue', ...self::CLOSED_STATUSES];
+    public const STOCK_STATUSES = ['cho_coc', 'da_coc', 'dang_thue', ...self::CLOSED_STATUSES];
 
     protected $table = 'phieu_thue';
 

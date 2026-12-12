@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class RentalApiController extends Controller
 {
-    public function search(Request $request): JsonResponse
+    public function search(Request $request, DatThueTrangPhuc $rentalService): JsonResponse
     {
         $request->merge([
             'tu_ngay' => $request->input('tu_ngay', $request->input('bat_dau', $request->input('start'))),
@@ -57,12 +57,12 @@ class RentalApiController extends Controller
 
         $result = [];
         foreach ($sizes as $size) {
-            $used = (int) PhieuThue::query()
-                ->overlappingRental($start, $end)
-                ->join('chi_tiet_phieu', 'chi_tiet_phieu.phieu_thue_id', '=', 'phieu_thue.id')
-                ->where('chi_tiet_phieu.co_trang_phuc_id', $size->id)
-                ->sum('chi_tiet_phieu.so_luong');
-            $available = max(0, (int) $size->so_chiec - $used);
+            $available = $rentalService->soLuongConTrong(
+                $size->id,
+                $start,
+                $end,
+                $size
+            );
 
             if ($available > 0) {
                 $result[] = [
