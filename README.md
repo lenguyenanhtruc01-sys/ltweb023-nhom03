@@ -36,16 +36,6 @@ Quan hệ Eloquent nằm trong `app/Models/`. Khi cần tạo bảng, cấu hìn
 
 Các trang danh mục công khai hiện dùng dữ liệu minh họa. API lịch kín và báo cáo quản trị đọc từ cơ sở dữ liệu Laravel đã chạy migration.
 
-## API xác thực và đặt thuê
-
-- `POST /api/dang-ky` tạo tài khoản khách hàng. Trường `name` và `password` hoặc tên tương thích `ho_ten`/`mat_khau` đều được hỗ trợ.
-- `POST /api/dang-nhap` đăng nhập bằng `email` và `password` (hoặc `mat_khau`).
-- `GET /api/me` trả vai trò tài khoản đang đăng nhập; `POST /api/dang-xuat` kết thúc phiên.
-- `GET /api/tim-trang-trong?tu_ngay=2026-12-20&den_ngay=2026-12-21&co=M` tìm cỡ còn đủ trong khoảng ngày.
-- `POST /api/dat-thue` nhận `tu_ngay`, `den_ngay` và `items[]` gồm `co_trang_phuc_id`, `so_luong`.
-
-Luồng đặt thuê chạy trong một transaction; các dòng `co_trang_phuc` được khóa `SELECT ... FOR UPDATE`, sau đó số lượng đã giữ lịch được cộng lại trên máy chủ trước khi tạo phiếu và chi tiết. Vì vậy hai yêu cầu đồng thời không thể cùng lấy vượt tồn kho.
-
 ## API lịch kín
 
 `GET /api/trang-phuc/{slug}/lich-kin?thang=2026-05` dùng slug trong bảng `mau_trang_phuc`. API công khai trả JSON. Tháng sai hoặc thiếu trả 422, slug không tồn tại trả 404.
@@ -74,3 +64,13 @@ Luồng đặt thuê chạy trong một transaction; các dòng `co_trang_phuc` 
 - `/quan-tri/kho` hiển thị danh mục, mẫu và tồn kho theo cỡ. Duy có thể nối thao tác quản lý vào phần `inventory-table`.
 - `/nhan-vien/giao-nhan` dùng chung bố cục vận hành và hiển thị phiếu chờ cọc, cần giao, đến hạn trả hoặc quá hạn, cùng lịch thử đồ theo ngày.
 - Quyền truy cập dùng tài khoản Laravel hiện tại. Vai trò `quan_tri` xem được thống kê, kho và giao nhận. Vai trò `nhan_vien` xem được giao nhận. Các trang cần phiên đăng nhập từ phần xác thực của nhóm.
+
+## API xác thực và đặt thuê
+
+- `POST /api/dang-ky` tạo tài khoản khách hàng.
+- `POST /api/dang-nhap` đăng nhập bằng email và mật khẩu.
+- `GET /api/me` trả vai trò tài khoản đang đăng nhập.
+- `GET /api/tim-trang-trong?tu_ngay=2026-12-20&den_ngay=2026-12-21&co=M` tìm cỡ còn trống.
+- `POST /api/dat-thue` đặt nhiều mẫu trong một transaction.
+
+Luồng đặt thuê khóa các dòng `co_trang_phuc` bằng `SELECT ... FOR UPDATE`, kiểm tra lại tồn kho trong khoảng ngày và rollback toàn bộ nếu vượt số lượng.
