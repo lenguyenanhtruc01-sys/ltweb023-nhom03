@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Api\RentalApiController;
 use App\Http\Controllers\Auth\WebAuthController;
 use App\Http\Controllers\CostumeController;
 use App\Http\Controllers\LichThuDoController;
@@ -63,6 +64,8 @@ Route::middleware('can:view-rental-admin')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/phieu-thue', [PhieuThueController::class, 'index'])->name('rentals.orders');
+    // Giỏ hàng gọi bằng fetch trong phiên web (routes/api.php không có phiên đăng nhập của web).
+    Route::post('/dat-thue', [RentalApiController::class, 'store'])->middleware('vai_tro:khach_hang')->name('rentals.store');
     Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
     Route::post('/phieu-thue/{phieu}/thanh-toan-vnpay', [ThanhToanVNPayController::class, 'taoThanhToan'])->name('rentals.orders.vnpay');
     Route::get('/phieu-thue/{phieu}/trang-thai', [ThanhToanVNPayController::class, 'trangThai'])->name('rentals.orders.status');

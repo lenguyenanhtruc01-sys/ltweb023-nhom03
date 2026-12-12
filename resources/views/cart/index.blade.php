@@ -112,6 +112,8 @@
                 →
             </button>
 
+            <p id="cart-checkout-feedback" class="rental-cart-disclaimer" role="status" aria-live="polite"></p>
+
             <a class="rental-cart-continue"
                href="{{ route('costumes.index') }}">
                 ← Tiếp tục chọn trang phục
@@ -467,16 +469,77 @@ document.addEventListener('DOMContentLoaded', function () {
 
         updateNavCount();
 
-        // Chưa mở xác nhận đơn khi Backend chưa có API tạo phiếu
-        checkoutButton.disabled = true;
-
-        checkoutButton.textContent = cart.length
-            ? 'Chức năng đặt thuê đang chờ kết nối máy chủ'
-            : 'Tiến hành đặt thuê';
+        updateCheckoutButton();
     }
+
+    // ===== Gửi giỏ lên máy chủ để tạo phiếu thuê =====
+    const DA_DANG_NHAP = @json(auth()->check());
+    const checkoutFeedback = document.getElementById('cart-checkout-feedback');
+
+    function updateCheckoutButton() {
+        const coHang = getCart().length > 0;
+
+        if (!DA_DANG_NHAP) {
+            checkoutButton.disabled = !coHang;
+            checkoutButton.textContent = 'Đăng nhập để đặt thuê →';
+            return;
+        }
+
+        checkoutButton.disabled = !coHang || !startInput.value || !endInput.value;
+        checkoutButton.textContent = coHang && (!startInput.value || !endInput.value)
+            ? 'Chọn ngày thuê để đặt'
+            : 'Tiến hành đặt thuê →';
+    }
+
+    checkoutButton.addEventListener('click', async function () {
+        if (!DA_DANG_NHAP) {
+            window.location.href = @json(route('login'));
+            return;
+        }
+
+        checkoutButton.disabled = true;
+        checkoutFeedback.textContent = 'Đang gửi yêu cầu đặt thuê...';
+
+        try {
+            const response = await fetch(@json(route('rentals.store')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token())
+                },
+                body: JSON.stringify({
+                    tu_ngay: startInput.value,
+                    den_ngay: endInput.value,
+                    items: getCart().map(function (item) {
+                        return { co_trang_phuc_id: Number(item.size_id), so_luong: Number(item.quantity) };
+                    })
+                })
+            });
+            const data = await response.json().catch(function () { return {}; });
+
+            if (response.status === 201) {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(DATE_KEY);
+                window.location.href = @json(route('rentals.orders'));
+                return;
+            }
+
+            const loi = data.errors ? Object.values(data.errors).flat()[0] : null;
+            checkoutFeedback.textContent = loi
+                || (response.status === 403 ? 'Chỉ tài khoản khách hàng mới đặt thuê được.'
+                : response.status === 419 ? 'Phiên làm việc đã hết, vui lòng tải lại trang.'
+                : 'Không đặt thuê được, vui lòng thử lại.');
+        } catch (e) {
+            checkoutFeedback.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
+        }
+
+        updateCheckoutButton();
+    });
 
     // Xử lý khi thay đổi ngày bắt đầu
     startInput.addEventListener('change', function () {
+        setTimeout(updateCheckoutButton);
 
         endInput.min = this.value || today;
 
@@ -491,6 +554,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Xử lý khi thay đổi ngày kết thúc
     endInput.addEventListener('change', function () {
+        setTimeout(updateCheckoutButton);
 
         saveDates();
         validateDates();
