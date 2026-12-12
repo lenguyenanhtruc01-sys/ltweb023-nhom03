@@ -24,6 +24,36 @@
     @endphp
 
     <div class="handover-panels">
+        @if ($cocCanDoiSoat->isNotEmpty())
+            <section class="panel">
+                <h2>Tiền cọc payOS cần đối soát</h2>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Tiền cọc cần đối soát">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Phiếu</th>
+                                <th scope="col">Mã đơn payOS</th>
+                                <th scope="col">Mã giao dịch ngân hàng</th>
+                                <th scope="col">Đã nhận</th>
+                                <th scope="col">Cọc dự kiến</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($cocCanDoiSoat as $giaoDich)
+                                <tr>
+                                    <td>#{{ $giaoDich->phieu_thue_id }}</td>
+                                    <td>{{ $giaoDich->order_code }}</td>
+                                    <td>{{ $giaoDich->ma_tham_chieu ?? 'Chưa có' }}</td>
+                                    <td>{{ number_format($giaoDich->so_tien_da_nhan, 0, ',', '.') }} đ</td>
+                                    <td>{{ number_format($giaoDich->so_tien, 0, ',', '.') }} đ</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
+
         @foreach ($bang as $b)
             <section class="panel">
                 <h2>{{ $b['tieu_de'] }} ({{ $b['ds']->count() }})</h2>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PhieuThue;
 use App\Services\NghiepVuPhieuThue;
+use App\Services\PayOS;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,14 +12,16 @@ use Illuminate\View\View;
 
 class PhieuThueController extends Controller
 {
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request, PayOS $payOS): View|JsonResponse
     {
         $phieu = PhieuThue::with('chiTiet.coTrangPhuc.mauTrangPhuc')
             ->where('khach_hang_id', $request->user()->id)
             ->latest()
             ->get();
 
-        return $request->wantsJson() ? response()->json($phieu) : view('rentals.orders', compact('phieu'));
+        return $request->wantsJson()
+            ? response()->json($phieu)
+            : view('rentals.orders', ['phieu' => $phieu, 'coPayOS' => $payOS->sanSang()]);
     }
 
     public function huy(Request $request, PhieuThue $phieu, NghiepVuPhieuThue $nghiepVu): RedirectResponse|JsonResponse

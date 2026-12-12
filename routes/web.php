@@ -7,6 +7,7 @@ use App\Http\Controllers\CostumeController;
 use App\Http\Controllers\LichThuDoController;
 use App\Http\Controllers\NhanVien\GiaoNhanController;
 use App\Http\Controllers\PhieuThueController;
+use App\Http\Controllers\ThanhToanCocController;
 use App\Http\Controllers\ThanhToanVNPayController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/phieu-thue/{phieu}/huy', [PhieuThueController::class, 'huy'])->name('rentals.orders.cancel');
     Route::post('/phieu-thue/{phieu}/thanh-toan-vnpay', [ThanhToanVNPayController::class, 'taoThanhToan'])->name('rentals.orders.vnpay');
     Route::get('/phieu-thue/{phieu}/trang-thai', [ThanhToanVNPayController::class, 'trangThai'])->name('rentals.orders.status');
+    Route::post('/phieu-thue/{phieu}/dat-coc', [ThanhToanCocController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rentals.deposit.store');
+    Route::get('/dat-coc/{giaoDich}', [ThanhToanCocController::class, 'show'])->name('rentals.deposit.show');
     Route::get('/lich-thu-do', [LichThuDoController::class, 'index'])->name('fittings.index');
     Route::post('/lich-thu-do', [LichThuDoController::class, 'store'])->name('fittings.store');
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PhieuThue;
 use App\Services\NghiepVuPhieuThue;
+use App\Services\PayOS;
 use App\Services\ThanhToanVNPay;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -13,9 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class ThanhToanVNPayController extends Controller
 {
-    public function taoThanhToan(Request $request, PhieuThue $phieu, ThanhToanVNPay $vnpay): RedirectResponse
+    public function taoThanhToan(Request $request, PhieuThue $phieu, ThanhToanVNPay $vnpay, PayOS $payOS): RedirectResponse
     {
         abort_unless($phieu->khach_hang_id === $request->user()->id, 403);
+
+        if ($payOS->sanSang()) {
+            return back()->withErrors(['vnpay' => 'Vui lòng đặt cọc qua payOS trên trang Phiếu thuê.']);
+        }
 
         if ($phieu->trang_thai !== 'cho_coc') {
             return back()->withErrors(['vnpay' => "Phiếu #{$phieu->id} không còn chờ cọc."]);
@@ -28,8 +33,10 @@ class ThanhToanVNPayController extends Controller
      * Thanh toán QR giả lập để demo: quét mã trên trang phiếu là ghi nhận cọc ngay, không qua cổng nào.
      * Link có chữ ký và hết hạn sau 15 phút, nên chỉ chủ phiếu (người thấy mã) mới tạo được.
      */
-    public function quetQr(PhieuThue $phieu, NghiepVuPhieuThue $nghiepVu): View
+    public function quetQr(PhieuThue $phieu, NghiepVuPhieuThue $nghiepVu, PayOS $payOS): View
     {
+        abort_if($payOS->sanSang(), 404);
+
         if ($phieu->trang_thai === 'cho_coc') {
             try {
                 $nghiepVu->xacNhanCoc($phieu, ['ma_giao_dich_coc' => 'QR'.now()->format('YmdHis')]);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\NhanVien;
 use App\Http\Controllers\Controller;
 use App\Models\LichThuDo;
 use App\Models\PhieuThue;
+use App\Models\ThanhToanCoc;
 use App\Services\NghiepVuPhieuThue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class GiaoNhanController extends Controller
                 ->whereDate('den_ngay', '<=', $ngay)->orderBy('den_ngay')->get(),
             'lichThu' => LichThuDo::with(['khachHang', 'mauTrangPhuc'])
                 ->whereDate('hen_luc', $ngay)->orderBy('hen_luc')->get(),
+            'cocCanDoiSoat' => ThanhToanCoc::where('trang_thai', ThanhToanCoc::CAN_DOI_SOAT)->latest('nhan_luc')->get(),
         ]);
     }
 

@@ -74,3 +74,11 @@ Các trang danh mục công khai hiện dùng dữ liệu minh họa. API lịch
 - `POST /api/dat-thue` đặt nhiều mẫu trong một transaction.
 
 Luồng đặt thuê khóa các dòng `co_trang_phuc` bằng `SELECT ... FOR UPDATE`, kiểm tra lại tồn kho trong khoảng ngày và rollback toàn bộ nếu vượt số lượng.
+
+## Đặt cọc qua QR payOS
+
+1. Chạy `php artisan migrate` để tạo bảng giao dịch. Điền `PAYOS_CLIENT_ID`, `PAYOS_API_KEY` và `PAYOS_CHECKSUM_KEY` của kênh thanh toán vào `.env`. Nếu ứng dụng đang lưu cache cấu hình, chạy `php artisan config:clear`.
+2. Đặt `APP_URL` thành URL HTTPS của ứng dụng và cấu hình webhook trên my.payos.vn tại đường dẫn `/api/payos/webhook`. Khi chạy local, URL HTTPS công khai của tunnel phải trỏ đến cổng Laravel đang chạy.
+3. Đăng nhập trên website, đặt thuê rồi mở **Phiếu thuê → Đặt cọc qua QR**. Trang đặt cọc hiển thị QR do payOS cấp và tự cập nhật khi webhook xác nhận số tiền. Mã có hiệu lực trong 15 phút.
+
+Khi cấu hình đủ ba khóa, payOS thay thế VNPay sandbox và QR giả lập cho các lần đặt cọc mới. Các kết quả VNPay đã phát sinh vẫn được xử lý. Nhân viên xem giao dịch cần đối soát tại **Giao nhận**, bao gồm khoản chuyển sai số tiền hoặc đến sau khi phiếu đã hủy. Tài liệu tích hợp tại [payOS API](https://payos.vn/docs/api/).

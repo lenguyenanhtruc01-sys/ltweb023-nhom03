@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\RentalApiController;
 use App\Http\Controllers\CostumeExtensionApiController;
 use App\Http\Controllers\RentalCalendarController;
+use App\Http\Controllers\ThanhToanCocController;
 use App\Http\Controllers\ThanhToanVNPayController;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/trang-phuc/{mau:slug}/lich-kin', RentalCalendarController::class)
@@ -17,6 +19,8 @@ Route::get('/uu-dai-lop', [CostumeExtensionApiController::class, 'classDiscount'
     ->name('api.discounts.class');
 
 Route::get('/thanh-toan/vnpay/ipn', [ThanhToanVNPayController::class, 'ipn'])->name('vnpay.ipn');
+Route::post('/payos/webhook', [ThanhToanCocController::class, 'webhook'])
+    ->withoutMiddleware(StartSession::class)->name('api.payos.webhook');
 
 Route::post('/dang-ky', [AuthApiController::class, 'register'])->name('api.register');
 Route::post('/register', [AuthApiController::class, 'register']);

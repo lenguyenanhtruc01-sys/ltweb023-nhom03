@@ -81,4 +81,9 @@ class PhieuThue extends Model
     {
         return $this->hasMany(ChiTietPhieu::class, 'phieu_thue_id');
     }
+
+    public function thanhToanCoc(): HasMany
+    {
+        return $this->hasMany(ThanhToanCoc::class, 'phieu_thue_id');
+    }
 }
