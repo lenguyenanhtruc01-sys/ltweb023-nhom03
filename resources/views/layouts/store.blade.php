@@ -15,8 +15,12 @@
                 <a href="{{ route('costumes.index') }}" @if (request()->routeIs('costumes.index')) aria-current="page" @endif>Danh mục</a>
                 <a href="{{ route('rentals.calendar') }}" @if (request()->routeIs('rentals.calendar')) aria-current="page" @endif>Lịch thuê</a>
                 <a href="{{ route('rentals.orders') }}" @if (request()->routeIs('rentals.orders')) aria-current="page" @endif>Phiếu thuê</a>
-                <a href="{{ route('rentals.handover') }}" @if (request()->routeIs('rentals.handover')) aria-current="page" @endif>Giao nhận</a>
-                <a href="{{ route('rentals.admin') }}" @if (request()->routeIs('rentals.admin')) aria-current="page" @endif>Quản trị</a>
+                @can('view-rental-staff')
+                    <a href="{{ route('rentals.handover') }}">Giao nhận</a>
+                @endcan
+                @can('view-rental-admin')
+                    <a href="{{ route('rentals.admin') }}">Quản trị</a>
+                @endcan
             </nav>
         </div>
     </header>
