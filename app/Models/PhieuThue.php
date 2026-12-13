@@ -53,7 +53,8 @@ class PhieuThue extends Model
 
     /**
      * Ngày cuối cùng chiếc đồ còn bị giữ (đã gồm ngày giặt). Phiếu đang thuê quá hạn giữ đến hôm nay;
-     * phiếu đã trả giữ theo ngày trả thực tế nếu muộn hơn hạn.
+     * phiếu đã trả giữ theo ngày trả thực tế nếu muộn hơn hạn. Trả sớm vẫn giữ đến hết hạn hợp đồng:
+     * khách đã trả tiền cả khoảng và lịch đã công bố các ngày đó là kín, không mở lại giữa chừng.
      */
     public static function ngayCuoiGiuDo(string $trangThai, mixed $denNgay, mixed $traLuc, ?CarbonImmutable $homNay = null): CarbonImmutable
     {
