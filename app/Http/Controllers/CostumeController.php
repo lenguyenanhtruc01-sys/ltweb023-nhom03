@@ -66,7 +66,7 @@ class CostumeController extends Controller
             });
         }
 
-        $costumes = $query->orderByDesc('id')->paginate(12)->withQueryString();
+        $costumes = $query->orderByDesc('id')->paginate(24)->withQueryString();
         $categories = DanhMuc::orderBy('ten')->get();
         $availableSizes = CoTrangPhuc::query()
             ->select('co')

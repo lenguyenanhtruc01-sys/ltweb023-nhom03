@@ -18,6 +18,31 @@ class InventoryAndCatalogTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_catalog_returns_all_seeded_costumes_on_first_page(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->get('/trang-phuc');
+
+        $response->assertOk();
+        $response->assertViewHas('costumes', function ($costumes): bool {
+            return $costumes->count() === 19
+                && $costumes->total() === 19
+                && $costumes->hasPages() === false;
+        });
+
+        $response->assertSee('Áo dài trắng thanh lịch');
+        $response->assertSee('Áo dài đỏ truyền thống');
+        $response->assertSee('Áo choàng tốt nghiệp');
+        $response->assertSee('Đồng phục học sinh');
+        $response->assertSee('Vest nam lịch lãm');
+        $response->assertSee('Vest nữ công sở');
+        $response->assertSee('Áo dài hoa nhí');
+        $response->assertSee('Trang phục biểu diễn ánh bạc');
+        $response->assertSee('Bộ bà ba truyền thống');
+        $response->assertSee('Đầm dạ hội pastel');
+    }
+
     public function test_database_seeder_is_idempotent_and_adds_requested_costumes(): void
     {
         $this->seed(DatabaseSeeder::class);
