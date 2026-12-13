@@ -29,11 +29,12 @@
 
                 <p class="dat-coc-amount">
                     <span class="dat-coc-amount__label">Số tiền cọc</span>
-                    <strong class="dat-coc-amount__value">{{ number_format($giaoDich->so_tien, 0, ',', '.') }} đ</strong>
+                    <strong class="dat-coc-amount__value">{{ number_format($giaoDich->so_tien, 0, ',', '.') }} ₫</strong>
                 </p>
 
                 <div class="dat-coc-status-wrap">
                     <p id="trang-thai-dat-coc" class="notice dat-coc-status dat-coc-status--{{ $statusTone }}" role="status">{{ $thongBao[$trangThai] }}</p>
+                    <p id="canh-bao-ket-noi-coc" class="dat-coc-poll-warning" role="status" aria-live="polite" hidden></p>
                 </div>
             </header>
 
@@ -48,7 +49,7 @@
                             </div>
 
                             <div class="dat-coc-guide">
-                                <h2 class="dat-coc-guide__title">Quét bằng app ngân hàng hoặc MoMo</h2>
+                                <h2 class="dat-coc-guide__title">Quét bằng ứng dụng ngân hàng hoặc MoMo</h2>
                                 <ol class="dat-coc-steps">
                                     <li>
                                         <span class="dat-coc-steps__num" aria-hidden="true">1</span>
@@ -91,26 +92,43 @@
     @if ($trangThai === 'cho_thanh_toan')
         <script>
             const trangThaiDatCoc = document.getElementById('trang-thai-dat-coc');
+            const canhBaoKetNoiCoc = document.getElementById('canh-bao-ket-noi-coc');
+            let loiLienTiep = 0;
+
             const kiemTraDatCoc = async () => {
+                const controller = new AbortController();
+                const timeoutId = window.setTimeout(() => controller.abort(), 5000);
                 try {
                     const phanHoi = await fetch(@js(route('rentals.deposit.show', $giaoDich, false)), {
                         headers: { Accept: 'application/json' },
                         cache: 'no-store',
-                        signal: AbortSignal.timeout(5000),
+                        signal: controller.signal,
                     });
                     if (phanHoi.status === 401 || phanHoi.status === 403) {
                         trangThaiDatCoc.textContent = 'Phiên đăng nhập đã hết. Hãy đăng nhập lại để xem trạng thái cọc.';
                         return;
                     }
-                    if (phanHoi.ok) {
-                        const ketQua = await phanHoi.json();
-                        if (ketQua.trang_thai !== 'cho_thanh_toan') {
-                            window.location.reload();
-                            return;
-                        }
+                    if (!phanHoi.ok) {
+                        throw new Error('HTTP ' + phanHoi.status);
+                    }
+                    const ketQua = await phanHoi.json();
+                    loiLienTiep = 0;
+                    if (canhBaoKetNoiCoc) {
+                        canhBaoKetNoiCoc.hidden = true;
+                        canhBaoKetNoiCoc.textContent = '';
+                    }
+                    if (ketQua.trang_thai !== 'cho_thanh_toan') {
+                        window.location.reload();
+                        return;
                     }
                 } catch {
-                    // Kết nối có thể gián đoạn trong khi chờ xác nhận.
+                    loiLienTiep += 1;
+                    if (loiLienTiep >= 3 && canhBaoKetNoiCoc) {
+                        canhBaoKetNoiCoc.textContent = 'Không cập nhật được trạng thái, hãy tải lại trang.';
+                        canhBaoKetNoiCoc.hidden = false;
+                    }
+                } finally {
+                    window.clearTimeout(timeoutId);
                 }
                 window.setTimeout(kiemTraDatCoc, 3000);
             };

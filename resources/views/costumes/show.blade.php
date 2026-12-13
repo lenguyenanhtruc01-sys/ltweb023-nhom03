@@ -210,7 +210,7 @@
 
             <div class="costume-section-heading">
                 <div>
-                    <span class="costume-section-eyebrow">SIZE GUIDE</span>
+                    <span class="costume-section-eyebrow">HƯỚNG DẪN CHỌN CỠ</span>
                     <h2 id="costume-size-title">Bảng kích cỡ</h2>
                 </div>
                 <span class="costume-section-icon">01</span>
@@ -220,7 +220,7 @@
                 Tham khảo số lượng và mức giá thuê của từng kích cỡ.
             </p>
 
-            <div class="costume-size-table-wrap">
+            <div class="costume-size-table-wrap" role="region" tabindex="0" aria-label="Bảng kích cỡ và giá thuê">
                 <table class="costume-size-table">
                     <thead>
                         <tr>
@@ -270,13 +270,13 @@
     <div class="costume-section-heading">
         <div>
             <span class="costume-section-eyebrow">
-                RENTAL AVAILABILITY
+                LỊCH CÒN TRỐNG
             </span>
             <h2 id="rental-calendar-title">
                 Lịch thuê trang phục
             </h2>
         </div>
-        <span class="costume-section-icon">04</span>
+        <span class="costume-section-icon">02</span>
     </div>
 
     <p class="costume-section-description">
@@ -382,10 +382,10 @@
 
             <div class="costume-section-heading">
                 <div>
-                    <span class="costume-section-eyebrow">SIZE ASSISTANT</span>
+                    <span class="costume-section-eyebrow">TRỢ LÝ CHỌN CỠ</span>
                     <h2 id="size-helper-title">Tìm cỡ phù hợp</h2>
                 </div>
-                <span class="costume-section-icon">02</span>
+                <span class="costume-section-icon">03</span>
             </div>
 
             <p class="costume-section-description">
@@ -426,32 +426,38 @@
 
                     <div class="costume-helper-measurement-inputs">
 
-                        <input
-                            type="number"
-                            name="vong_1"
-                            min="50"
-                            max="160"
-                            placeholder="Vòng 1"
-                            aria-label="Vòng 1"
-                        >
+                        <label class="costume-helper-measurement-field">
+                            <span>Vòng 1 (cm)</span>
+                            <input
+                                type="number"
+                                name="vong_1"
+                                min="50"
+                                max="160"
+                                placeholder="VD: 84"
+                            >
+                        </label>
 
-                        <input
-                            type="number"
-                            name="vong_2"
-                            min="40"
-                            max="150"
-                            placeholder="Vòng 2"
-                            aria-label="Vòng 2"
-                        >
+                        <label class="costume-helper-measurement-field">
+                            <span>Vòng 2 (cm)</span>
+                            <input
+                                type="number"
+                                name="vong_2"
+                                min="40"
+                                max="150"
+                                placeholder="VD: 64"
+                            >
+                        </label>
 
-                        <input
-                            type="number"
-                            name="vong_3"
-                            min="55"
-                            max="170"
-                            placeholder="Vòng 3"
-                            aria-label="Vòng 3"
-                        >
+                        <label class="costume-helper-measurement-field">
+                            <span>Vòng 3 (cm)</span>
+                            <input
+                                type="number"
+                                name="vong_3"
+                                min="55"
+                                max="170"
+                                placeholder="VD: 90"
+                            >
+                        </label>
 
                     </div>
                 </div>
@@ -478,10 +484,10 @@
 
                 <div class="costume-section-heading">
                     <div>
-                        <span class="costume-section-eyebrow">SPECIAL OFFER</span>
+                        <span class="costume-section-eyebrow">ƯU ĐÃI ĐẶC BIỆT</span>
                         <h2 id="class-discount-title">Ưu đãi thuê theo lớp</h2>
                     </div>
-                    <span class="costume-section-icon">03</span>
+                    <span class="costume-section-icon">04</span>
                 </div>
 
                 <p class="costume-section-description">
@@ -513,7 +519,7 @@
 
         <div class="costume-related__heading">
             <div>
-                <span class="costume-section-eyebrow">YOU MAY ALSO LIKE</span>
+                <span class="costume-section-eyebrow">CÓ THỂ BẠN SẼ THÍCH</span>
                 <h2 id="related-title">Mẫu trang phục tương tự</h2>
             </div>
 
@@ -583,6 +589,8 @@
 
             params.set('mau_slug', @json($costume->slug));
 
+            output.className = 'costume-helper-result';
+            output.setAttribute('role', 'status');
             output.textContent = 'Đang kiểm tra số đo...';
             button.disabled = true;
 
@@ -600,17 +608,23 @@
                 const data = await response.json();
 
                 if (!response.ok) {
+                    output.className = 'costume-helper-result costume-helper-result--error';
+                    output.setAttribute('role', 'alert');
                     output.textContent =
                         data.message || 'Không thể tính kích cỡ. Vui lòng kiểm tra số đo.';
                     return;
                 }
 
+                output.className = 'costume-helper-result';
+                output.setAttribute('role', 'status');
                 output.textContent =
                     `Gợi ý cỡ ${data.co_goi_y} ` +
                     `(${data.diem_phu_hop}% phù hợp) — ${data.ly_do}`;
 
             } catch (error) {
 
+                output.className = 'costume-helper-result costume-helper-result--error';
+                output.setAttribute('role', 'alert');
                 output.textContent =
                     'Không thể kết nối đến máy chủ. Vui lòng thử lại.';
 
@@ -723,11 +737,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const status = document.createElement('small');
 
             if (isPast) {
-                status.textContent = 'Đã qua';
+                status.textContent = 'Qua';
+                cell.title = `Ngày ${day}: Đã qua`;
             } else if (isClosed) {
-                status.textContent = 'Đã kín';
+                status.textContent = 'Kín';
+                cell.title = `Ngày ${day}: Đã kín`;
             } else {
                 status.textContent = 'Còn';
+                cell.title = `Ngày ${day}: Có thể thuê`;
             }
 
             cell.append(number, status);
@@ -918,6 +935,16 @@ document.addEventListener('DOMContentLoaded', function () {
         quantityInput.value = 1;
     });
 
+    function setAddCartFeedback(text, isError) {
+        feedback.textContent = text;
+        feedback.className = 'costume-add-cart__feedback ' + (
+            isError
+                ? 'costume-add-cart__feedback--error'
+                : 'costume-add-cart__feedback--success'
+        );
+        feedback.setAttribute('role', isError ? 'alert' : 'status');
+    }
+
     // Thêm sản phẩm vào localStorage
     form.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -925,7 +952,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const option = sizeSelect.selectedOptions[0];
 
         if (!option || !option.value) {
-            feedback.textContent = 'Vui lòng chọn kích cỡ.';
+            setAddCartFeedback('Vui lòng chọn kích cỡ.', true);
             return;
         }
 
@@ -937,8 +964,10 @@ document.addEventListener('DOMContentLoaded', function () {
             quantity < 1 ||
             quantity > stock
         ) {
-            feedback.textContent =
-                'Số lượng không hợp lệ hoặc vượt quá số lượng đang có.';
+            setAddCartFeedback(
+                'Số lượng không hợp lệ hoặc vượt quá số lượng đang có.',
+                true
+            );
             return;
         }
 
@@ -958,8 +987,10 @@ document.addEventListener('DOMContentLoaded', function () {
             : 0;
 
         if (currentQuantity + quantity > stock) {
-            feedback.textContent =
-                'Tổng số lượng trong giỏ vượt quá số lượng hiện có.';
+            setAddCartFeedback(
+                'Tổng số lượng trong giỏ vượt quá số lượng hiện có.',
+                true
+            );
             return;
         }
 
@@ -974,29 +1005,33 @@ document.addEventListener('DOMContentLoaded', function () {
             price_per_day: Number(option.dataset.price),
             deposit_per_item: Number(option.dataset.deposit),
             quantity: quantity,
-             stock: stock
+            stock: stock
         };
 
         if (existing) {
-    existing.quantity += quantity;
-    existing.stock = stock;
-} else {
-    cart.push(product);
-}
+            existing.quantity += quantity;
+            existing.stock = stock;
+        } else {
+            cart.push(product);
+        }
 
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
 
             updateCartCount();
 
-            feedback.textContent =
-                'Đã thêm trang phục vào giỏ thuê thành công!';
+            setAddCartFeedback(
+                'Đã thêm trang phục vào giỏ thuê thành công!',
+                false
+            );
 
             quantityInput.value = 1;
 
         } catch (error) {
-            feedback.textContent =
-                'Không thể lưu giỏ thuê trên trình duyệt này.';
+            setAddCartFeedback(
+                'Không thể lưu giỏ thuê trên trình duyệt này.',
+                true
+            );
         }
     });
 

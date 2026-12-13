@@ -149,6 +149,13 @@ class DatCocPayOS
             if ($giaoDich->nhan_luc !== null) {
                 if ($giaoDich->ma_tham_chieu === null && $thamChieu !== null) {
                     $giaoDich->forceFill(['ma_tham_chieu' => $thamChieu])->save();
+                } elseif ($thamChieu !== null && $thamChieu !== $giaoDich->ma_tham_chieu) {
+                    // Khoản chuyển thứ hai vào cùng link (khác mã tham chiếu): không bỏ qua, đưa nhân viên đối soát.
+                    Log::warning('payOS nhận thêm một khoản vào link đã thanh toán.', [
+                        'order_code' => $giaoDich->order_code, 'tham_chieu_moi' => $thamChieu, 'so_tien' => $soTien,
+                    ]);
+                    // Không cộng dồn số tiền: webhook có thể gửi lại nhiều lần, nhân viên đối soát trên payOS.
+                    $giaoDich->forceFill(['trang_thai' => ThanhToanCoc::CAN_DOI_SOAT])->save();
                 }
 
                 return $giaoDich;

@@ -9,7 +9,7 @@
 
     {{-- Tiêu đề trang --}}
     <header class="my-rentals-heading">
-        <span class="costume-section-eyebrow">MY RENTAL HISTORY</span>
+        <span class="costume-section-eyebrow">LỊCH SỬ THUÊ ĐỒ</span>
         <h1>Phiếu thuê của tôi</h1>
         <p>
             Theo dõi các trang phục bạn đã đặt thuê,
@@ -33,6 +33,21 @@
             <strong>{{ $phieu->count() }}</strong>
         </div>
 
+        <div class="my-rentals-stat my-rentals-stat--deposited">
+            <div class="my-rentals-stat__head">
+                <span class="my-rentals-stat__label">Đã cọc – chờ nhận</span>
+                <span class="my-rentals-stat__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                </span>
+            </div>
+            <strong>
+                {{ $phieu->where('trang_thai', 'da_coc')->count() }}
+            </strong>
+        </div>
+
         <div class="my-rentals-stat my-rentals-stat--active">
             <div class="my-rentals-stat__head">
                 <span class="my-rentals-stat__label">Đang thuê</span>
@@ -44,7 +59,7 @@
                 </span>
             </div>
             <strong>
-                {{ $phieu->whereIn('trang_thai', ['da_coc', 'dang_thue'])->count() }}
+                {{ $phieu->where('trang_thai', 'dang_thue')->count() }}
             </strong>
         </div>
 
@@ -58,7 +73,7 @@
                     </svg>
                 </span>
             </div>
-            <strong>{{ $phieu->where('trang_thai', 'da_tra')->count() }}</strong>
+            <strong>{{ $phieu->whereIn('trang_thai', ['da_tra', 'tra_tre', 'mat_hong'])->count() }}</strong>
         </div>
 
     </div>
@@ -68,7 +83,7 @@
 
         <div class="my-rentals-list__heading">
             <div>
-                <span class="costume-section-eyebrow">YOUR ORDERS</span>
+                <span class="costume-section-eyebrow">ĐƠN THUÊ CỦA BẠN</span>
                 <h2>Lịch sử thuê trang phục</h2>
             </div>
 
@@ -96,6 +111,18 @@
 
                 // Tổng số lượng trong phiếu
                 $totalQuantity = $p->chiTiet->sum('so_luong');
+                $isClosed = in_array($p->trang_thai, ['da_tra', 'tra_tre', 'mat_hong'], true);
+                $coc = $p->trang_thai === 'cho_coc' ? $p->tienCocCanThu() : 0;
+                $soNgayThue = max(1, (int) $p->tu_ngay->diffInDays($p->den_ngay) + 1);
+                $tongTienThue = (int) $p->chiTiet->sum(
+                    fn ($ct) => (int) $ct->so_luong * (int) $ct->gia_thue_ngay * $soNgayThue
+                );
+                $kiemTra = $isClosed
+                    ? $p->chiTiet->flatMap(fn ($ct) => $ct->kiemTraTraDo ?? collect())
+                    : collect();
+                $tongPhiTre = (int) $kiemTra->sum('phi_tre');
+                $tongPhiHuHong = (int) $kiemTra->sum('phi_hu_hong');
+                $soNgayTre = (int) ($kiemTra->max('so_ngay_tre') ?? 0);
             @endphp
 
             <article class="rental-order-card rental-order-card--{{ $statusClass }}">
@@ -141,7 +168,7 @@
                                 </h3>
 
                                 <p class="rental-order-product__meta">
-                                    <span class="rental-order-chip">Cỡ {{ $ct->coTrangPhuc->co ?? 'N/A' }}</span>
+                                    <span class="rental-order-chip">Cỡ {{ $ct->coTrangPhuc->co ?? 'Không rõ' }}</span>
                                     <span class="rental-order-chip">Số lượng: {{ $ct->so_luong }}</span>
                                 </p>
 
@@ -183,6 +210,22 @@
                 {{-- Thông tin tiền --}}
                 <div class="rental-order-payment">
 
+                    @if ($p->trang_thai === 'cho_coc')
+                        <div class="rental-order-payment__item">
+                            <span>Tổng tiền thuê ({{ $soNgayThue }} ngày)</span>
+                            <strong>
+                                {{ number_format($tongTienThue, 0, ',', '.') }} ₫
+                            </strong>
+                        </div>
+
+                        <div class="rental-order-payment__item">
+                            <span>Tiền cọc cần đóng</span>
+                            <strong>
+                                {{ number_format($coc, 0, ',', '.') }} ₫
+                            </strong>
+                        </div>
+                    @endif
+
                     <div class="rental-order-payment__item">
                         <span>Tiền cọc đã nhận</span>
                         <strong>
@@ -190,7 +233,21 @@
                         </strong>
                     </div>
 
-                    @if (in_array($p->trang_thai, ['da_tra', 'tra_tre', 'mat_hong'], true))
+                    @if ($isClosed)
+
+                        <div class="rental-order-payment__item">
+                            <span>Phí trễ{{ $soNgayTre > 0 ? " ({$soNgayTre} ngày)" : '' }}</span>
+                            <strong>
+                                {{ number_format($tongPhiTre, 0, ',', '.') }} ₫
+                            </strong>
+                        </div>
+
+                        <div class="rental-order-payment__item">
+                            <span>Phí hư hỏng</span>
+                            <strong>
+                                {{ number_format($tongPhiHuHong, 0, ',', '.') }} ₫
+                            </strong>
+                        </div>
 
                         <div class="rental-order-payment__item">
                             <span>Tổng phí phát sinh</span>
@@ -218,18 +275,10 @@
                 </div>
 
                 {{-- Thao tác --}}
-                <div class="rental-order-card__footer">
-
-                    <span class="rental-order-footer-note">
-                        {{ $p->nhanTrangThai() }}
-                    </span>
-
-                    @if ($p->trang_thai === 'cho_coc')
+                @if ($p->trang_thai === 'cho_coc')
+                    <div class="rental-order-card__footer">
 
                         <div class="rental-order-actions">
-                            @php
-                                $coc = $p->tienCocCanThu();
-                            @endphp
                             @if ($coPayOS && $coc > 0)
                                 <form class="rental-order-action-form" method="post" action="{{ route('rentals.deposit.store', $p) }}">
                                     @csrf
@@ -261,9 +310,8 @@
                             </form>
                         </div>
 
-                    @endif
-
-                </div>
+                    </div>
+                @endif
 
             </article>
 

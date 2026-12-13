@@ -59,7 +59,7 @@
 
         <div class="catalog-hero__photo-label">
             <span class="catalog-hero__photo-label-small">
-                BEAUTY IN EVERY MOMENT
+                VẺ ĐẸP TRONG TỪNG KHOẢNH KHẮC
             </span>
             <strong>Nét đẹp riêng của bạn</strong>
         </div>

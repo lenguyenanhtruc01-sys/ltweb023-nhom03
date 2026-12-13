@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Middleware\YeuCauVaiTro; 
+use App\Http\Middleware\XacThucCsrfApi;
+use App\Http\Middleware\YeuCauVaiTro;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
+            XacThucCsrfApi::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('home'));
     })

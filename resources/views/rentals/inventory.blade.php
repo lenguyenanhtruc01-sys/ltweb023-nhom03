@@ -36,13 +36,14 @@
 
             <form method="post" action="{{ route('admin.categories.store') }}" class="ops-form-grid">
                 @csrf
+                <input type="hidden" name="_form" value="category_create">
                 <label class="ops-field" for="cat-new-ten">
                     <span>Tên danh mục</span>
-                    <input id="cat-new-ten" class="ops-input" type="text" name="ten" placeholder="VD: Áo dài, Đồ kỷ yếu" required>
+                    <input id="cat-new-ten" class="ops-input" type="text" name="ten" value="{{ old('_form') === 'category_create' ? old('ten') : '' }}" placeholder="VD: Áo dài, Đồ kỷ yếu" required>
                 </label>
                 <label class="ops-field" for="cat-new-slug">
                     <span>Slug (tùy chọn)</span>
-                    <input id="cat-new-slug" class="ops-input" type="text" name="slug" placeholder="ao-dai">
+                    <input id="cat-new-slug" class="ops-input" type="text" name="slug" value="{{ old('_form') === 'category_create' ? old('slug') : '' }}" placeholder="ao-dai">
                 </label>
                 <div class="ops-form-actions">
                     <button type="submit" class="ops-btn ops-btn--primary">Thêm danh mục</button>
@@ -129,22 +130,23 @@
 
             <form method="post" action="{{ route('admin.costumes.store') }}" enctype="multipart/form-data" class="ops-form-grid ops-form-grid--wide">
                 @csrf
+                <input type="hidden" name="_form" value="costume_create">
                 <label class="ops-field" for="costume-new-category">
                     <span>Danh mục</span>
                     <select id="costume-new-category" class="ops-select" name="danh_muc_id" required>
                         <option value="">-- Chọn danh mục --</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->ten }}</option>
+                            <option value="{{ $category->id }}" @selected(old('_form') === 'costume_create' && (string) old('danh_muc_id') === (string) $category->id)>{{ $category->ten }}</option>
                         @endforeach
                     </select>
                 </label>
                 <label class="ops-field" for="costume-new-name">
                     <span>Tên mẫu trang phục</span>
-                    <input id="costume-new-name" class="ops-input" type="text" name="ten" placeholder="VD: Áo dài trắng lụa" required>
+                    <input id="costume-new-name" class="ops-input" type="text" name="ten" value="{{ old('_form') === 'costume_create' ? old('ten') : '' }}" placeholder="VD: Áo dài trắng lụa" required>
                 </label>
                 <label class="ops-field" for="costume-new-slug">
                     <span>Slug (tùy chọn)</span>
-                    <input id="costume-new-slug" class="ops-input" type="text" name="slug" placeholder="ao-dai-trang-lua">
+                    <input id="costume-new-slug" class="ops-input" type="text" name="slug" value="{{ old('_form') === 'costume_create' ? old('slug') : '' }}" placeholder="ao-dai-trang-lua">
                 </label>
                 <label class="ops-field" for="costume-new-images">
                     <span>Ảnh mẫu (chọn nhiều ảnh)</span>
@@ -152,7 +154,7 @@
                 </label>
                 <label class="ops-field ops-form-span-full" for="costume-new-desc">
                     <span>Mô tả</span>
-                    <textarea id="costume-new-desc" class="ops-textarea" name="mo_ta" rows="2" placeholder="Chất liệu, phụ kiện đi kèm..."></textarea>
+                    <textarea id="costume-new-desc" class="ops-textarea" name="mo_ta" rows="2" placeholder="Chất liệu, phụ kiện đi kèm...">{{ old('_form') === 'costume_create' ? old('mo_ta') : '' }}</textarea>
                 </label>
                 <div class="ops-form-actions ops-form-span-full">
                     <button type="submit" class="ops-btn ops-btn--primary">Thêm mẫu trang phục</button>
@@ -228,13 +230,14 @@
                                 <span class="ops-media-section__title">Ảnh mẫu trang phục</span>
                                 <form method="post" action="{{ route('admin.images.store', $costume) }}" enctype="multipart/form-data" class="ops-form-grid">
                                     @csrf
+                                    <input type="hidden" name="_form" value="image_create_{{ $costume->id }}">
                                     <label class="ops-field" for="costume-{{ $costume->id }}-files">
                                         <span>Thêm ảnh mẫu</span>
                                         <input id="costume-{{ $costume->id }}-files" class="ops-input" type="file" name="anh[]" accept="image/*" multiple required>
                                     </label>
                                     <label class="ops-field" for="costume-{{ $costume->id }}-caption">
                                         <span>Mô tả ảnh</span>
-                                        <input id="costume-{{ $costume->id }}-caption" class="ops-input" type="text" name="mo_ta_anh" placeholder="Mặt trước / phụ kiện">
+                                        <input id="costume-{{ $costume->id }}-caption" class="ops-input" type="text" name="mo_ta_anh" value="{{ old('_form') === 'image_create_' . $costume->id ? old('mo_ta_anh') : '' }}" placeholder="Mặt trước / phụ kiện">
                                     </label>
                                     <div class="ops-form-actions">
                                         <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm">Tải ảnh lên</button>
@@ -286,7 +289,7 @@
                                                         class="ops-table-input ops-table-input--xs"
                                                         type="text"
                                                         name="co"
-                                                        value="{{ $size->co }}"
+                                                        value="{{ old('_form') === 'size_update_' . $size->id ? old('co') : $size->co }}"
                                                         form="size-update-{{ $size->id }}"
                                                         aria-label="Cỡ {{ $size->co }} của {{ $costume->ten }}"
                                                         required
@@ -297,7 +300,7 @@
                                                         class="ops-table-input ops-table-input--sm number"
                                                         type="number"
                                                         name="so_chiec"
-                                                        value="{{ $size->so_chiec }}"
+                                                        value="{{ old('_form') === 'size_update_' . $size->id ? old('so_chiec') : $size->so_chiec }}"
                                                         min="0"
                                                         form="size-update-{{ $size->id }}"
                                                         aria-label="Số chiếc cỡ {{ $size->co }} của {{ $costume->ten }}"
@@ -309,7 +312,7 @@
                                                         class="ops-table-input ops-table-input--md number"
                                                         type="number"
                                                         name="gia_thue_ngay"
-                                                        value="{{ $size->gia_thue_ngay }}"
+                                                        value="{{ old('_form') === 'size_update_' . $size->id ? old('gia_thue_ngay') : $size->gia_thue_ngay }}"
                                                         min="0"
                                                         step="1"
                                                         form="size-update-{{ $size->id }}"
@@ -322,7 +325,7 @@
                                                         class="ops-table-input ops-table-input--md number"
                                                         type="number"
                                                         name="tien_coc"
-                                                        value="{{ $size->tien_coc }}"
+                                                        value="{{ old('_form') === 'size_update_' . $size->id ? old('tien_coc') : $size->tien_coc }}"
                                                         min="0"
                                                         step="1"
                                                         form="size-update-{{ $size->id }}"
@@ -339,6 +342,7 @@
                                                     >
                                                         @csrf
                                                         @method('PUT')
+                                                        <input type="hidden" name="_form" value="size_update_{{ $size->id }}">
                                                         <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Lưu</button>
                                                     </form>
                                                 </td>
@@ -362,6 +366,7 @@
                                                     class="ops-table-input ops-table-input--xs"
                                                     type="text"
                                                     name="co"
+                                                    value="{{ old('_form') === 'size_create_' . $costume->id ? old('co') : '' }}"
                                                     placeholder="VD: M"
                                                     form="size-create-{{ $costume->id }}"
                                                     aria-label="Cỡ mới cho {{ $costume->ten }}"
@@ -373,6 +378,7 @@
                                                     class="ops-table-input ops-table-input--sm number"
                                                     type="number"
                                                     name="so_chiec"
+                                                    value="{{ old('_form') === 'size_create_' . $costume->id ? old('so_chiec') : '' }}"
                                                     placeholder="10"
                                                     min="0"
                                                     form="size-create-{{ $costume->id }}"
@@ -385,6 +391,7 @@
                                                     class="ops-table-input ops-table-input--md number"
                                                     type="number"
                                                     name="gia_thue_ngay"
+                                                    value="{{ old('_form') === 'size_create_' . $costume->id ? old('gia_thue_ngay') : '' }}"
                                                     placeholder="150000"
                                                     min="0"
                                                     step="1"
@@ -398,6 +405,7 @@
                                                     class="ops-table-input ops-table-input--md number"
                                                     type="number"
                                                     name="tien_coc"
+                                                    value="{{ old('_form') === 'size_create_' . $costume->id ? old('tien_coc') : '' }}"
                                                     placeholder="200000"
                                                     min="0"
                                                     step="1"
@@ -414,6 +422,7 @@
                                                     class="ops-inline-form"
                                                 >
                                                     @csrf
+                                                    <input type="hidden" name="_form" value="size_create_{{ $costume->id }}">
                                                     <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm">+ Thêm cỡ</button>
                                                 </form>
                                             </td>
@@ -491,4 +500,40 @@
             @show
         </section>
     </div>
+
+    <script>
+        (function () {
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || event.defaultPrevented) {
+                    return;
+                }
+                if (form.method.toLowerCase() !== 'post') {
+                    return;
+                }
+                if (form.dataset.submitting === 'true') {
+                    event.preventDefault();
+                    return;
+                }
+                if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                    return;
+                }
+                form.dataset.submitting = 'true';
+                const button = event.submitter || form.querySelector('button[type="submit"]');
+                if (button instanceof HTMLButtonElement) {
+                    button.disabled = true;
+                }
+            });
+
+            window.addEventListener('pageshow', function (event) {
+                if (!event.persisted) return;
+                document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
+                    delete form.dataset.submitting;
+                    form.querySelectorAll('button[type="submit"]:disabled').forEach(function (btn) {
+                        btn.disabled = false;
+                    });
+                });
+            });
+        })();
+    </script>
 @endsection

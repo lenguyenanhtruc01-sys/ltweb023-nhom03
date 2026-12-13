@@ -21,7 +21,8 @@ class CostumeExtensionApiController extends Controller
             'mau_slug' => ['nullable', 'string', 'exists:mau_trang_phuc,slug'],
         ]);
 
-        $availableSizes = [];
+        // null = không chọn mẫu (mọi cỡ đều được); [] = mẫu đã chọn hiện không còn cỡ nào.
+        $availableSizes = null;
         if (! empty($data['mau_slug'])) {
             $costume = MauTrangPhuc::with('cacCo')
                 ->where('slug', $data['mau_slug'])

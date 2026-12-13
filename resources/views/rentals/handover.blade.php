@@ -81,8 +81,8 @@
                                             <span class="ops-status ops-status--neutral">Chưa có</span>
                                         @endif
                                     </td>
-                                    <td class="number">{{ number_format($giaoDich->so_tien_da_nhan, 0, ',', '.') }} đ</td>
-                                    <td class="number">{{ number_format($giaoDich->so_tien, 0, ',', '.') }} đ</td>
+                                    <td class="number">{{ number_format($giaoDich->so_tien_da_nhan, 0, ',', '.') }} ₫</td>
+                                    <td class="number">{{ number_format($giaoDich->so_tien, 0, ',', '.') }} ₫</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -135,14 +135,22 @@
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="number">{{ number_format($p->trang_thai === 'cho_coc' ? $p->tienCocCanThu() : $p->tien_coc_da_nhan, 0, ',', '.') }} đ</td>
+                                    <td class="number">{{ number_format($p->trang_thai === 'cho_coc' ? $p->tienCocCanThu() : $p->tien_coc_da_nhan, 0, ',', '.') }} ₫</td>
                                     <td>
                                         @if ($b['route'] === 'staff.return.form')
-                                            <a class="ops-btn ops-btn--primary ops-btn--sm" href="{{ route($b['route'], $p) }}">{{ $b['nut'] }}</a>
+                                            <a
+                                                class="ops-btn ops-btn--primary ops-btn--sm"
+                                                href="{{ route($b['route'], $p) }}"
+                                                aria-label="{{ $b['nut'] }} phiếu #{{ $p->id }} – {{ $p->khachHang->name }}"
+                                            >{{ $b['nut'] }}</a>
                                         @else
                                             <form class="inline-form" method="post" action="{{ route($b['route'], $p) }}">
                                                 @csrf
-                                                <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">{{ $b['nut'] }}</button>
+                                                <button
+                                                    type="submit"
+                                                    class="ops-btn ops-btn--primary ops-btn--sm"
+                                                    aria-label="{{ $b['nut'] }} cho phiếu #{{ $p->id }} – {{ $p->khachHang->name }}"
+                                                >{{ $b['nut'] }}</button>
                                             </form>
                                         @endif
                                     </td>
@@ -186,7 +194,11 @@
                                     @if ($l->trang_thai === 'cho_xac_nhan')
                                         <form class="inline-form" method="post" action="{{ route('staff.fitting.confirm', $l) }}">
                                             @csrf
-                                            <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Xác nhận</button>
+                                            <button
+                                                type="submit"
+                                                class="ops-btn ops-btn--primary ops-btn--sm"
+                                                aria-label="Xác nhận lịch thử đồ lúc {{ $l->hen_luc->format('H:i') }} của {{ $l->khachHang->name }}"
+                                            >Xác nhận</button>
                                         </form>
                                     @else
                                         <span class="ops-status ops-status--success">Đã xác nhận</span>

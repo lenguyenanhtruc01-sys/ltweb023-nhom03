@@ -12,6 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class DatThueTrangPhuc
 {
+    public const DAT_TRUOC_TOI_DA_NGAY = 365;
+
+    public const THUE_TOI_DA_NGAY = 60;
+
     public function soLuongConTrong(int $coTrangPhucId, CarbonImmutable $tuNgay, CarbonImmutable $denNgay, ?CoTrangPhuc $lockedSize = null): int
     {
         $size = $lockedSize ?? CoTrangPhuc::find($coTrangPhucId);
@@ -21,6 +25,12 @@ class DatThueTrangPhuc
             ]);
         }
 
+        return max(0, (int) $size->so_chiec - $this->soChiecGiuCaoNhat($coTrangPhucId, $tuNgay, $denNgay));
+    }
+
+    /** Số chiếc của cỡ bị giữ nhiều nhất trong một ngày thuộc [tuNgay, denNgay + ngày giặt]. */
+    public function soChiecGiuCaoNhat(int $coTrangPhucId, CarbonImmutable $tuNgay, CarbonImmutable $denNgay): int
+    {
         $usage = array_fill_keys(
             $this->danhSachNgay(
                 $tuNgay,
@@ -32,31 +42,49 @@ class DatThueTrangPhuc
         $lines = ChiTietPhieu::query()
             ->join('phieu_thue', 'phieu_thue.id', '=', 'chi_tiet_phieu.phieu_thue_id')
             ->where('chi_tiet_phieu.co_trang_phuc_id', $coTrangPhucId)
-            ->whereIn('phieu_thue.trang_thai', PhieuThue::STOCK_STATUSES)
+            ->whereIn('chi_tiet_phieu.phieu_thue_id', PhieuThue::query()->overlappingRental($tuNgay, $denNgay)->select('id'))
             ->select([
                 'phieu_thue.tu_ngay',
                 'phieu_thue.den_ngay',
+                'phieu_thue.trang_thai',
+                'phieu_thue.tra_luc',
                 'chi_tiet_phieu.so_luong',
             ])
+            // Chiếc khai mất đã bị trừ khỏi so_chiec, không tính giữ thêm lần nữa.
+            ->selectSub(PhieuThue::soChiecMatCua('chi_tiet_phieu.id'), 'so_mat')
             ->get();
 
         foreach ($lines as $line) {
             $rentalStart = CarbonImmutable::parse($line->tu_ngay)->startOfDay();
-            $occupiedEnd = CarbonImmutable::parse($line->den_ngay)->startOfDay()
-                ->addDays(PhieuThue::CLEANING_DAYS);
+            $occupiedEnd = PhieuThue::ngayCuoiGiuDo($line->trang_thai, $line->den_ngay, $line->tra_luc);
 
             $first = $tuNgay->max($rentalStart);
             $candidateOccupiedEnd = $denNgay->addDays(PhieuThue::CLEANING_DAYS);
             $last = $candidateOccupiedEnd->min($occupiedEnd);
 
             for ($day = $first; $day <= $last; $day = $day->addDay()) {
-                $usage[$day->toDateString()] += (int) $line->so_luong;
+                $usage[$day->toDateString()] += (int) $line->so_luong - (int) $line->so_mat;
             }
         }
 
-        $peakUsage = max($usage);
+        return max($usage);
+    }
 
-        return max(0, (int) $size->so_chiec - $peakUsage);
+    /** Số chiếc tối thiểu cỡ này phải có để đủ giao mọi phiếu còn hiệu lực từ hôm nay trở đi. */
+    public function soChiecDaCamKet(CoTrangPhuc $size): int
+    {
+        $homNay = CarbonImmutable::today();
+        $cuoi = PhieuThue::query()
+            ->whereIn('trang_thai', ['cho_coc', 'da_coc', 'dang_thue'])
+            ->whereHas('chiTiet', fn ($q) => $q->where('co_trang_phuc_id', $size->id))
+            ->max('den_ngay');
+        if ($cuoi === null) {
+            return 0;
+        }
+
+        $cuoi = CarbonImmutable::parse($cuoi)->startOfDay()->max($homNay);
+
+        return $this->soChiecGiuCaoNhat($size->id, $homNay, $cuoi);
     }
 
     private function danhSachNgay(CarbonImmutable $tuNgay, CarbonImmutable $denNgay): array
@@ -79,6 +107,16 @@ class DatThueTrangPhuc
         if ($denNgay->lt($tuNgay)) {
             throw ValidationException::withMessages([
                 'den_ngay' => 'Ngày trả phải bằng hoặc sau ngày thuê.',
+            ]);
+        }
+        if ($tuNgay->gt($today->addDays(self::DAT_TRUOC_TOI_DA_NGAY))) {
+            throw ValidationException::withMessages([
+                'tu_ngay' => 'Chỉ nhận đặt trước tối đa '.self::DAT_TRUOC_TOI_DA_NGAY.' ngày.',
+            ]);
+        }
+        if ($tuNgay->diffInDays($denNgay) + 1 > self::THUE_TOI_DA_NGAY) {
+            throw ValidationException::withMessages([
+                'den_ngay' => 'Mỗi phiếu thuê tối đa '.self::THUE_TOI_DA_NGAY.' ngày.',
             ]);
         }
 
@@ -145,13 +183,17 @@ class DatThueTrangPhuc
                 'trang_thai' => 'cho_coc',
             ]);
 
+            // Thuê theo lớp: tổng số bộ của cả phiếu đạt mốc thì mọi dòng được giảm giá thuê (không giảm cọc).
+            $tongSoBo = array_sum(array_column($items, 'so_luong'));
+            $uuDai = app(ClassRentalDiscountService::class);
+
             foreach ($items as $item) {
                 $size = $sizes[(int) $item['co_trang_phuc_id']];
                 ChiTietPhieu::create([
                     'phieu_thue_id' => $rental->id,
                     'co_trang_phuc_id' => $size->id,
                     'so_luong' => (int) $item['so_luong'],
-                    'gia_thue_ngay' => $size->gia_thue_ngay,
+                    'gia_thue_ngay' => $uuDai->donGiaSauGiam((int) $size->gia_thue_ngay, $tongSoBo),
                     'tien_coc_moi_chiec' => $size->tien_coc,
                 ]);
             }

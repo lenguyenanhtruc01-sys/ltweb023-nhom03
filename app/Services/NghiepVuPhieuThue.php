@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\CoTrangPhuc;
 use App\Models\PhieuThue;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -35,11 +37,39 @@ class NghiepVuPhieuThue
 
     public function giaoDo(PhieuThue $phieu, User $nhanVien): void
     {
-        $this->chuyenTrangThai($phieu, 'da_coc', [
-            'trang_thai' => 'dang_thue',
-            'nhan_vien_giao_id' => $nhanVien->id,
-            'giao_luc' => now(),
-        ]);
+        // Kho chỉ giữ chiếc cho phiếu trong khoảng ngày thuê: giao sớm hay giao phiếu đã hết hạn đều lấy đồ của lượt khác.
+        if ($phieu->tu_ngay->copy()->startOfDay()->gt(today())) {
+            throw ValidationException::withMessages([
+                'trang_thai' => "Phiếu #{$phieu->id} thuê từ {$phieu->tu_ngay->format('d/m/Y')}, chưa giao đồ trước ngày này được.",
+            ]);
+        }
+        if ($phieu->den_ngay->copy()->startOfDay()->lt(today())) {
+            throw ValidationException::withMessages([
+                'trang_thai' => "Phiếu #{$phieu->id} đã hết hạn thuê ngày {$phieu->den_ngay->format('d/m/Y')}, khách không đến nhận nên không giao được nữa.",
+            ]);
+        }
+
+        DB::transaction(function () use ($phieu, $nhanVien) {
+            $homNay = CarbonImmutable::today();
+            $denNgay = CarbonImmutable::parse($phieu->den_ngay)->startOfDay();
+            $chiTiet = $phieu->chiTiet()->get();
+            // Khóa các cỡ như luồng đặt thuê rồi kiểm đồ thực có: tính cả đồ lượt trước chưa trả hoặc đang giặt.
+            $co = CoTrangPhuc::whereIn('id', $chiTiet->pluck('co_trang_phuc_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            foreach ($chiTiet as $dong) {
+                $daGiu = app(DatThueTrangPhuc::class)->soChiecGiuCaoNhat($dong->co_trang_phuc_id, $homNay, $denNgay);
+                if ($daGiu > (int) $co[$dong->co_trang_phuc_id]->so_chiec) {
+                    throw ValidationException::withMessages([
+                        'trang_thai' => "Cỡ {$co[$dong->co_trang_phuc_id]->co} chưa đủ đồ để giao phiếu #{$phieu->id}: còn chiếc của lượt trước chưa trả hoặc đang giặt.",
+                    ]);
+                }
+            }
+
+            $this->chuyenTrangThai($phieu, 'da_coc', [
+                'trang_thai' => 'dang_thue',
+                'nhan_vien_giao_id' => $nhanVien->id,
+                'giao_luc' => now(),
+            ]);
+        });
     }
 
     /**
@@ -65,6 +95,12 @@ class NghiepVuPhieuThue
                     'phi_tre' => $dong['phi_tre'],
                     'phi_hu_hong' => $dong['phi_hu_hong'],
                 ]);
+
+                // Chiếc khai mất không còn để cho thuê: trừ khỏi số chiếc của cỡ.
+                if ($dong['tinh_trang'] === 'mat') {
+                    $co = CoTrangPhuc::whereKey($dong['chi_tiet']->co_trang_phuc_id)->lockForUpdate()->first();
+                    $co?->forceFill(['so_chiec' => max(0, $co->so_chiec - $dong['so_luong'])])->save();
+                }
             }
 
             $phieu->forceFill([

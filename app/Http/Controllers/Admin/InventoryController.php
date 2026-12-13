@@ -7,6 +7,7 @@ use App\Models\AnhMau;
 use App\Models\CoTrangPhuc;
 use App\Models\DanhMuc;
 use App\Models\MauTrangPhuc;
+use App\Services\DatThueTrangPhuc;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +94,7 @@ class InventoryController extends Controller
             'ten' => ['required', 'string', 'max:150'],
             'slug' => ['nullable', 'string', 'max:170', 'unique:mau_trang_phuc,slug'],
             'mo_ta' => ['nullable', 'string', 'max:2000'],
+            'anh' => ['nullable', 'array'],
             'anh.*' => ['nullable', 'image', 'max:4096'],
         ]);
 
@@ -182,7 +184,7 @@ class InventoryController extends Controller
         return back()->with('thong_bao', 'Đã thêm cỡ trang phục.');
     }
 
-    public function updateSize(Request $request, CoTrangPhuc $coTrangPhuc): RedirectResponse
+    public function updateSize(Request $request, CoTrangPhuc $coTrangPhuc, DatThueTrangPhuc $datThue): RedirectResponse
     {
         $data = $request->validate([
             'co' => [
@@ -198,12 +200,32 @@ class InventoryController extends Controller
             'tien_coc' => ['required', 'integer', 'min:0'],
         ]);
 
-        $coTrangPhuc->update([
-            'co' => strtoupper(trim($data['co'])),
-            'so_chiec' => $data['so_chiec'],
-            'gia_thue_ngay' => $data['gia_thue_ngay'],
-            'tien_coc' => $data['tien_coc'],
-        ]);
+        $daCamKet = DB::transaction(function () use ($coTrangPhuc, $data, $datThue): ?int {
+            // Khóa cỡ như luồng đặt thuê để không có phiếu mới chen vào giữa lúc kiểm và lúc sửa.
+            $co = CoTrangPhuc::whereKey($coTrangPhuc->id)->lockForUpdate()->firstOrFail();
+            // Chỉ cần kiểm khi giảm số chiếc; đổi giá hay tăng kho không ảnh hưởng phiếu đã nhận.
+            if ((int) $data['so_chiec'] < (int) $co->so_chiec) {
+                $daCamKet = $datThue->soChiecDaCamKet($co);
+                if ((int) $data['so_chiec'] < $daCamKet) {
+                    return $daCamKet;
+                }
+            }
+
+            $co->update([
+                'co' => strtoupper(trim($data['co'])),
+                'so_chiec' => $data['so_chiec'],
+                'gia_thue_ngay' => $data['gia_thue_ngay'],
+                'tien_coc' => $data['tien_coc'],
+            ]);
+
+            return null;
+        });
+
+        if ($daCamKet !== null) {
+            return back()->withInput()->withErrors([
+                'so_chiec' => "Cỡ {$coTrangPhuc->co} đã nhận đặt tới {$daCamKet} chiếc trong cùng một ngày, không giảm xuống dưới số này được.",
+            ]);
+        }
 
         return back()->with('thong_bao', 'Đã cập nhật cỡ trang phục.');
     }

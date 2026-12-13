@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class RentalApiController extends Controller
 {
+    private const SO_NGAY_TIM_TOI_DA = 60;
+
     public function search(Request $request, DatThueTrangPhuc $rentalService): JsonResponse
     {
         $request->merge([
@@ -30,10 +32,17 @@ class RentalApiController extends Controller
             'co' => ['nullable', 'string', 'max:20'],
             'danh_muc_id' => ['nullable', 'integer', 'exists:danh_muc,id'],
             'danh_muc' => ['nullable', 'string', 'max:140'],
+            'so_luong' => ['nullable', 'integer', 'min:1', 'max:200'],
         ]);
 
         $start = CarbonImmutable::createFromFormat('Y-m-d', $data['tu_ngay'])->startOfDay();
         $end = CarbonImmutable::createFromFormat('Y-m-d', $data['den_ngay'])->startOfDay();
+        $soLuongCan = (int) ($data['so_luong'] ?? 1);
+        if ($start->diffInDays($end) + 1 > self::SO_NGAY_TIM_TOI_DA) {
+            throw ValidationException::withMessages([
+                'den_ngay' => 'Mỗi lần chỉ tìm trong tối đa '.self::SO_NGAY_TIM_TOI_DA.' ngày.',
+            ]);
+        }
         $sizeFilter = strtoupper(trim((string) ($data['co'] ?? '')));
 
         $categoryFilter = trim((string) ($data['danh_muc'] ?? ''));
@@ -64,7 +73,7 @@ class RentalApiController extends Controller
                 $size
             );
 
-            if ($available > 0) {
+            if ($available >= $soLuongCan) {
                 $result[] = [
                     'co_trang_phuc_id' => $size->id,
                     'mau_trang_phuc_id' => $size->mau_trang_phuc_id,
@@ -88,6 +97,7 @@ class RentalApiController extends Controller
         return response()->json([
             'tu_ngay' => $start->toDateString(),
             'den_ngay' => $end->toDateString(),
+            'so_luong' => $soLuongCan,
             'tong_ket_qua' => count($result),
             'ket_qua' => $result,
         ]);

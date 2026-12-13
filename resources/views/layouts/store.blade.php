@@ -233,11 +233,13 @@
     <main class="container main-content" id="noi-dung" tabindex="-1">
 
         @foreach ($nhacHanTra as $phieuNhac)
-            <p class="notice" role="status">
+            @php($quaHanTra = $phieuNhac->den_ngay->lt(today()))
+            <p class="notice {{ $quaHanTra ? 'notice-error' : 'notice-warning' }}" role="{{ $quaHanTra ? 'alert' : 'status' }}">
                 Phiếu #{{ $phieuNhac->id }}
-                {{ $phieuNhac->den_ngay->lt(today()) ? 'đã quá' : 'sắp đến' }}
+                {{ $quaHanTra ? 'đã quá' : 'sắp đến' }}
                 hạn trả ngày
                 {{ $phieuNhac->den_ngay->format('d/m/Y') }}.
+                <a class="notice__link" href="{{ route('rentals.orders') }}">Xem phiếu thuê</a>
             </p>
         @endforeach
 
@@ -413,34 +415,37 @@
 
     {{-- ĐỒNG BỘ SỐ LƯỢNG GIỎ THUÊ --}}
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        (function () {
+            function syncCartNavCount() {
+                const badge = document.getElementById('cart-nav-count');
+                if (!badge) return;
 
-            const badge = document.getElementById('cart-nav-count');
+                try {
+                    const cart = JSON.parse(
+                        localStorage.getItem('rental_cart') || '[]'
+                    );
 
-            if (!badge) return;
+                    const total = Array.isArray(cart)
+                        ? cart.reduce(function (sum, item) {
+                            return sum + (Number(item.quantity) || 0);
+                        }, 0)
+                        : 0;
 
-            try {
-
-                const cart = JSON.parse(
-                    localStorage.getItem('rental_cart') || '[]'
-                );
-
-                const total = Array.isArray(cart)
-                    ? cart.reduce(function (sum, item) {
-                        return sum + (Number(item.quantity) || 0);
-                    }, 0)
-                    : 0;
-
-                badge.textContent = total;
-
-            } catch (error) {
-
-                console.error('Lỗi đọc giỏ thuê:', error);
-                badge.textContent = '0';
-
+                    badge.textContent = total;
+                } catch (error) {
+                    console.error('Lỗi đọc giỏ thuê:', error);
+                    badge.textContent = '0';
+                }
             }
 
-        });
+            document.addEventListener('DOMContentLoaded', syncCartNavCount);
+            window.addEventListener('pageshow', syncCartNavCount);
+            window.addEventListener('storage', function (event) {
+                if (event.key === null || event.key === 'rental_cart') {
+                    syncCartNavCount();
+                }
+            });
+        })();
     </script>
 
     @auth

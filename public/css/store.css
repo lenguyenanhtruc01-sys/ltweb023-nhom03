@@ -71,7 +71,7 @@
     /* Motion & Focus */
     --transition-fast: 180ms ease;
     --transition-base: 220ms ease;
-    --focus-ring: 0 0 0 3px rgba(129, 62, 80, 0.18);
+    --focus-ring: 0 0 0 3px rgba(129, 62, 80, 0.35);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -237,6 +237,27 @@ h2 { font-size: var(--text-xl); line-height: 1.25; }
     color: var(--error-text);
 }
 
+.notice-warning {
+    border-color: var(--warning-border);
+    border-left-color: var(--warning-text);
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.notice__link {
+    display: inline-block;
+    margin-left: 0.35rem;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.notice__link:hover {
+    color: inherit;
+    opacity: 0.85;
+}
+
 .inline-form {
     display: inline;
 }
@@ -363,8 +384,16 @@ textarea.store-field__input {
 .stack-form select:focus,
 .stack-form textarea:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.store-field__input:focus-visible,
+.stack-form input:focus-visible,
+.stack-form select:focus-visible,
+.stack-form textarea:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .store-field__input[aria-invalid="true"] {
@@ -531,8 +560,14 @@ textarea.store-field__input {
 .catalog-filter__field input:focus,
 .catalog-filter__field select:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.catalog-filter__field input:focus-visible,
+.catalog-filter__field select:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .catalog-filter__actions {
@@ -623,8 +658,13 @@ textarea.store-field__input {
 
 .return-table__input:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.return-table__input:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .return-form__actions {
@@ -1198,6 +1238,9 @@ textarea.store-field__input {
 }
 
 .costume-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--wine-dark);
     font-weight: 500;
     text-decoration: none;
@@ -1584,8 +1627,13 @@ textarea.store-field__input {
 
 .costume-helper-form input:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.costume-helper-form input:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .costume-helper-measurements {
@@ -1604,6 +1652,15 @@ textarea.store-field__input {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-2);
+}
+
+.costume-helper-measurement-field {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    color: var(--ink-soft);
+    font-size: var(--text-xs);
+    font-weight: 600;
 }
 
 .costume-helper-button {
@@ -1648,6 +1705,10 @@ textarea.store-field__input {
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.55;
+}
+
+.costume-helper-result--error {
+    color: var(--error-text);
 }
 
 /* Ưu đãi thuê theo lớp */
@@ -1794,6 +1855,12 @@ textarea.store-field__input {
     }
 }
 
+@media (max-width: 400px) {
+    .costume-helper-measurement-inputs {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ==========================================
    LỊCH THUÊ TRỰC QUAN
    ========================================== */
@@ -1839,7 +1906,7 @@ textarea.store-field__input {
 }
 .availability-filter {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
     align-items: end;
     gap: var(--space-3);
     padding: var(--space-6);
@@ -1874,8 +1941,13 @@ textarea.store-field__input {
 .availability-filter input:focus,
 .availability-filter select:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+.availability-filter input:focus-visible,
+.availability-filter select:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 .availability-filter button {
     min-height: 2.75rem;
@@ -2114,8 +2186,13 @@ textarea.store-field__input {
 
 .rental-calendar__filters select:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.rental-calendar__filters select:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .rental-calendar__navigation {
@@ -2241,7 +2318,7 @@ textarea.store-field__input {
 }
 
 .rental-calendar__day small {
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.2;
 }
@@ -2305,7 +2382,7 @@ textarea.store-field__input {
     }
 
     .rental-calendar__day small {
-        font-size: 0.56rem;
+        font-size: 0.6875rem;
     }
 
     .rental-calendar__legend {
@@ -2501,8 +2578,13 @@ textarea.store-field__input {
 
 .rental-cart-date input:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.rental-cart-date input:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 /* Các dòng tổng kết */
@@ -2527,6 +2609,7 @@ textarea.store-field__input {
 
 .rental-cart-summary-total {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.8rem;
@@ -2723,8 +2806,14 @@ textarea.store-field__input {
 .costume-add-cart select:focus,
 .costume-add-cart input:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.costume-add-cart select:focus-visible,
+.costume-add-cart input:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .costume-add-cart__button {
@@ -2761,9 +2850,17 @@ textarea.store-field__input {
 .costume-add-cart__feedback {
     min-height: 1.35rem;
     margin: 0.25rem 0 0;
-    color: var(--success-text);
+    color: var(--ink-soft);
     font-size: var(--text-sm);
     font-weight: 600;
+}
+
+.costume-add-cart__feedback--success {
+    color: var(--success-text);
+}
+
+.costume-add-cart__feedback--error {
+    color: var(--error-text);
 }
 
 /* ==========================================
@@ -2797,6 +2894,16 @@ textarea.store-field__input {
     border-radius: var(--radius-sm);
     background: var(--blush-100);
     object-fit: cover;
+}
+
+.rental-cart-item__placeholder {
+    display: grid;
+    place-items: center;
+    padding: 0.35rem;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-align: center;
 }
 
 .rental-cart-item__information {
@@ -2852,8 +2959,13 @@ textarea.store-field__input {
 
 .rental-cart-item__actions input:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.rental-cart-item__actions input:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .rental-cart-item__remove {
@@ -2884,6 +2996,19 @@ textarea.store-field__input {
     font-size: var(--text-sm);
     font-weight: 500;
     line-height: 1.5;
+}
+
+.cart-date-feedback:empty {
+    display: none;
+}
+
+.cart-date-feedback--error {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--error-border);
+    border-left: 3px solid var(--error-text);
+    border-radius: var(--radius-sm);
+    background: var(--error-bg);
+    color: var(--error-text);
 }
 
 @media (max-width: 480px) {
@@ -3253,12 +3378,12 @@ textarea.store-field__input {
     background: #fae7e6;
 }
 
-/* Nút đặt cọc qua VNPay, cùng cỡ với nút hủy */
+/* Nút đặt cọc, cùng cỡ với nút hủy */
 .rental-order-pay {
     padding: 0.6rem 0.9rem;
-    border: 1px solid #005baa;
+    border: 1px solid var(--wine);
     border-radius: 0.4rem;
-    background: #005baa;
+    background: var(--wine);
     color: #fff;
     font: inherit;
     font-size: 0.78rem;
@@ -3268,19 +3393,7 @@ textarea.store-field__input {
 }
 
 .rental-order-pay:hover {
-    background: #00478a;
-}
-
-/* Mã QR mở trang thanh toán VNPay trên điện thoại */
-.rental-order-qr {
-    flex-basis: 100%;
-    font-size: 0.78rem;
-}
-
-.rental-order-qr summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: #005baa;
+    background: var(--wine-hover);
 }
 
 .rental-order-qr__code svg {
@@ -3659,8 +3772,15 @@ textarea.store-field__input {
 .auth-form input[type="password"]:focus,
 .auth-form input[type="text"]:focus {
     border-color: var(--wine);
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+}
+
+.auth-form input[type="email"]:focus-visible,
+.auth-form input[type="password"]:focus-visible,
+.auth-form input[type="text"]:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
 }
 
 .auth-form button {
@@ -3718,6 +3838,10 @@ textarea.store-field__input {
 }
 
 .auth-switch a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
     color: var(--wine-dark);
     font-weight: 600;
     text-decoration: none;
@@ -4045,6 +4169,10 @@ textarea.store-field__input {
     transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
+.boutique-footer__column a {
+    min-height: 2.75rem;
+}
+
 .boutique-footer a:focus-visible {
     outline: 2px solid #fff5ef;
     outline-offset: 3px;
@@ -4294,7 +4422,7 @@ textarea.store-field__input {
     }
 
     .boutique-brand__text small {
-        font-size: 0.5rem;
+        font-size: 0.625rem;
         letter-spacing: 0.09em;
     }
 
@@ -4369,7 +4497,7 @@ textarea.store-field__input {
 
 .my-rentals-overview {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.1rem;
     margin-bottom: 2.5rem;
 }
@@ -4417,6 +4545,16 @@ textarea.store-field__input {
     stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+.my-rentals-stat--deposited .my-rentals-stat__icon {
+    border-color: #c5d6ee;
+    background: #edf2fa;
+    color: #2c4e7e;
+}
+
+.my-rentals-stat--deposited strong {
+    color: #2c4e7e;
 }
 
 .my-rentals-stat--completed .my-rentals-stat__icon {
@@ -5011,9 +5149,25 @@ textarea.store-field__input {
 
 .dat-coc-status-wrap {
     display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 0.5rem;
     width: 100%;
     margin-top: 0.15rem;
+}
+
+.dat-coc-poll-warning {
+    margin: 0;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius-sm);
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
 }
 
 .dat-coc-card .dat-coc-status {
@@ -5282,6 +5436,12 @@ textarea.store-field__input {
 
 /* -------- RESPONSIVE (TABLET & DIEN THOAI 375PX) -------- */
 
+@media (max-width: 900px) {
+    .my-rentals-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
     .my-rentals-heading {
         padding: 1.75rem 1.5rem;
@@ -5482,4 +5642,9 @@ textarea.store-field__input {
     .dat-coc-btn--primary:hover {
         transform: none;
     }
+}
+
+/* Dòng tóm tắt dùng display:flex nên phải ẩn tường minh khi có thuộc tính hidden (dòng ưu đãi lớp). */
+.rental-cart-summary-line[hidden] {
+    display: none;
 }

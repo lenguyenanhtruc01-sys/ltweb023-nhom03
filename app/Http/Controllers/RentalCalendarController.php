@@ -24,17 +24,19 @@ class RentalCalendarController extends Controller
         $lines = ChiTietPhieu::query()
             ->whereIn('co_trang_phuc_id', $sizes->modelKeys())
             ->with('phieuThue')
+            ->select('chi_tiet_phieu.*')
+            ->selectSub(PhieuThue::soChiecMatCua('chi_tiet_phieu.id'), 'so_mat')
             ->whereHas('phieuThue', fn (Builder $query) => $query->overlappingRental($start, $end))
             ->get();
 
         foreach ($lines as $line) {
             $rental = $line->phieuThue;
             $firstDay = $start->max($rental->tu_ngay->toImmutable());
-            $lastDay = $lastOccupiedDay->min($rental->den_ngay->toImmutable()->addDays(PhieuThue::CLEANING_DAYS));
+            $lastDay = $lastOccupiedDay->min(PhieuThue::ngayCuoiGiuDo($rental->trang_thai, $rental->den_ngay, $rental->tra_luc));
 
             for ($day = $firstDay; $day <= $lastDay; $day = $day->addDay()) {
                 $date = $day->toDateString();
-                $reserved[$line->co_trang_phuc_id][$date] = ($reserved[$line->co_trang_phuc_id][$date] ?? 0) + $line->so_luong;
+                $reserved[$line->co_trang_phuc_id][$date] = ($reserved[$line->co_trang_phuc_id][$date] ?? 0) + $line->so_luong - (int) $line->so_mat;
             }
         }
 

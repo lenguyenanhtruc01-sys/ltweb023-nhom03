@@ -5,7 +5,7 @@
 @section('content')
 <section class="store-page">
     <header class="store-page-heading">
-        <span class="costume-section-eyebrow">RENTAL SCHEDULE</span>
+        <span class="costume-section-eyebrow">LỊCH THUÊ TRANG PHỤC</span>
         <h1>Lịch thuê</h1>
         <p>Theo dõi lịch trang phục theo từng kích cỡ và số lượng còn trống tại cửa hàng.</p>
     </header>

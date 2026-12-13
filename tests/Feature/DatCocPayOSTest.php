@@ -173,6 +173,26 @@ class DatCocPayOSTest extends TestCase
         $this->assertSame(1, $phieu->thanhToanCoc()->count());
     }
 
+    public function test_khoan_chuyen_thu_hai_vao_cung_link_duoc_dua_doi_soat(): void
+    {
+        $khach = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $phieu = $this->taoPhieu($khach);
+        $this->giaLapTaoLink();
+        $this->actingAs($khach)->post(route('rentals.deposit.store', $phieu))->assertRedirect();
+        $giaoDich = $phieu->thanhToanCoc()->sole();
+
+        $this->postJson(route('api.payos.webhook'), $this->webhook($giaoDich))->assertNoContent();
+        $this->assertSame(ThanhToanCoc::DA_THANH_TOAN, $giaoDich->refresh()->trang_thai);
+
+        // Khoản thứ hai, rồi payOS gửi lại đúng webhook đó: chỉ chuyển đối soát, không cộng tiền.
+        $this->postJson(route('api.payos.webhook'), $this->webhook($giaoDich, 300_000, 'GD-LAN-HAI'))->assertNoContent();
+        $this->postJson(route('api.payos.webhook'), $this->webhook($giaoDich, 300_000, 'GD-LAN-HAI'))->assertNoContent();
+        $giaoDich->refresh();
+        $this->assertSame(ThanhToanCoc::CAN_DOI_SOAT, $giaoDich->trang_thai);
+        $this->assertSame(300_000, (int) $giaoDich->so_tien_da_nhan);
+        $this->assertSame('da_coc', $phieu->refresh()->trang_thai);
+    }
+
     private function taoPhieu(User $khach): PhieuThue
     {
         $co = $this->taoCoTrangPhuc();
@@ -221,18 +241,19 @@ class DatCocPayOSTest extends TestCase
         ]);
     }
 
-    private function webhook(ThanhToanCoc $giaoDich, int $soTien = 300_000): array
+    private function webhook(ThanhToanCoc $giaoDich, int $soTien = 300_000, ?string $thamChieu = null): array
     {
+        $thamChieu ??= 'GD-'.$giaoDich->id;
         $duLieu = [
             'amount' => $soTien,
             'code' => '00',
             'currency' => 'VND',
             'orderCode' => $giaoDich->order_code,
             'paymentLinkId' => $giaoDich->payment_link_id,
-            'reference' => 'GD-'.$giaoDich->id,
+            'reference' => $thamChieu,
         ];
         $chuoi = 'amount='.$soTien.'&code=00&currency=VND&orderCode='.$giaoDich->order_code
-            .'&paymentLinkId='.$giaoDich->payment_link_id.'&reference=GD-'.$giaoDich->id;
+            .'&paymentLinkId='.$giaoDich->payment_link_id.'&reference='.$thamChieu;
 
         return ['data' => $duLieu, 'signature' => hash_hmac('sha256', $chuoi, 'checksum-test')];
     }

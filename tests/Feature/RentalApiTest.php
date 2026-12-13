@@ -268,6 +268,7 @@ class RentalApiTest extends TestCase
             ->assertExactJson([
                 'tu_ngay' => $start->toDateString(),
                 'den_ngay' => $end->toDateString(),
+                'so_luong' => 1,
                 'tong_ket_qua' => 0,
                 'ket_qua' => [],
             ]);

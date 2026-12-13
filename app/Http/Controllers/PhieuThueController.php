@@ -14,7 +14,7 @@ class PhieuThueController extends Controller
 {
     public function index(Request $request, PayOS $payOS): View|JsonResponse
     {
-        $phieu = PhieuThue::with('chiTiet.coTrangPhuc.mauTrangPhuc')
+        $phieu = PhieuThue::with('chiTiet.coTrangPhuc.mauTrangPhuc', 'chiTiet.kiemTraTraDo')
             ->where('khach_hang_id', $request->user()->id)
             ->latest()
             ->get();

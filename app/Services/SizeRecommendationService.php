@@ -54,7 +54,7 @@ class SizeRecommendationService
      * @param  array<int, string>  $availableSizes
      * @return array{co_goi_y: string, co_kha_dung: bool, diem_phu_hop: int, ly_do: string}
      */
-    public function recommend(array $measurements, array $availableSizes = []): array
+    public function recommend(array $measurements, ?array $availableSizes = null): array
     {
         $weights = [
             'chieu_cao' => 1.5,
@@ -89,8 +89,8 @@ class SizeRecommendationService
         $recommended = array_key_first($scores) ?? 'M';
         $bestPenalty = $scores[$recommended];
 
-        $normalizedAvailable = array_map(fn (string $s) => strtoupper(trim($s)), $availableSizes);
-        $isAvailable = $normalizedAvailable === [] || in_array($recommended, $normalizedAvailable, true);
+        $normalizedAvailable = array_map(fn (string $s) => strtoupper(trim($s)), $availableSizes ?? []);
+        $isAvailable = $availableSizes === null || in_array($recommended, $normalizedAvailable, true);
 
         if (! $isAvailable && $normalizedAvailable !== []) {
             $filtered = array_filter($scores, fn (float $p, string $size) => in_array($size, $normalizedAvailable, true), ARRAY_FILTER_USE_BOTH);
@@ -108,6 +108,8 @@ class SizeRecommendationService
             } else {
                 $reason = sprintf('Cỡ phù hợp nhất là %s nhưng mẫu hiện chưa có cỡ này.', $recommended);
             }
+        } elseif ($availableSizes === []) {
+            $reason = sprintf('Cỡ phù hợp nhất là %s nhưng mẫu này hiện đã hết mọi cỡ.', $recommended);
         } else {
             $reason = sprintf(
                 'Phù hợp với chiều cao %s cm và cân nặng %s kg.',

@@ -36,7 +36,7 @@ class GiaoNhanController extends Controller
     {
         $nghiepVu->xacNhanCoc($phieu);
 
-        return back()->with('thong_bao', "Phiếu #{$phieu->id} đã nhận cọc ".number_format($phieu->tien_coc_da_nhan).' đ.');
+        return back()->with('thong_bao', "Phiếu #{$phieu->id} đã nhận cọc ".number_format($phieu->tien_coc_da_nhan, 0, ',', '.').' ₫.');
     }
 
     public function giao(Request $request, PhieuThue $phieu, NghiepVuPhieuThue $nghiepVu): RedirectResponse
@@ -64,9 +64,9 @@ class GiaoNhanController extends Controller
         $phieu = $nghiepVu->traDo($phieu, $request->user(), $tinhTrang, now());
 
         return redirect()->route('rentals.handover')->with('thong_bao', sprintf(
-            'Phiếu #%d: %s. Tổng phí %s đ, hoàn cọc %s đ, thu thêm %s đ.',
-            $phieu->id, $phieu->nhanTrangThai(), number_format($phieu->tong_phi),
-            number_format($phieu->tien_hoan_coc), number_format($phieu->tien_thu_them),
+            'Phiếu #%d: %s. Tổng phí %s ₫, hoàn cọc %s ₫, thu thêm %s ₫.',
+            $phieu->id, $phieu->nhanTrangThai(), number_format($phieu->tong_phi, 0, ',', '.'),
+            number_format($phieu->tien_hoan_coc, 0, ',', '.'), number_format($phieu->tien_thu_them, 0, ',', '.'),
         ));
     }
 

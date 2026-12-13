@@ -5,7 +5,7 @@
 @section('content')
 <section class="auth-card" aria-labelledby="login-title">
     <header class="auth-card__header">
-        <span class="costume-section-eyebrow">MEMBER ACCESS</span>
+        <span class="costume-section-eyebrow">TÀI KHOẢN THÀNH VIÊN</span>
         <h1 id="login-title">Đăng nhập</h1>
         <p class="auth-card__subtitle">Theo dõi phiếu thuê và lịch hẹn thử đồ của bạn.</p>
     </header>

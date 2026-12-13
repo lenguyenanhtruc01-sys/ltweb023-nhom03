@@ -5,7 +5,7 @@
 @section('content')
 <section class="auth-card" aria-labelledby="register-title">
     <header class="auth-card__header">
-        <span class="costume-section-eyebrow">CREATE ACCOUNT</span>
+        <span class="costume-section-eyebrow">TẠO TÀI KHOẢN</span>
         <h1 id="register-title">Đăng ký tài khoản</h1>
         <p class="auth-card__subtitle">Tạo tài khoản để đặt thuê trang phục và đặt lịch thử đồ.</p>
     </header>

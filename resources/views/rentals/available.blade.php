@@ -5,7 +5,7 @@
 @section('content')
 <section class="availability-page">
     <header class="availability-heading">
-        <span class="costume-section-eyebrow">AVAILABLE NOW</span>
+        <span class="costume-section-eyebrow">SẴN SÀNG CHO THUÊ</span>
         <h1>Tìm trang phục còn trống</h1>
         <p>Chọn khoảng thời gian thuê để xem các cỡ còn đủ trong kho.</p>
     </header>
@@ -37,6 +37,10 @@
                 @endforeach
             </select>
         </label>
+        <label>
+            Số chiếc cần thuê
+            <input type="number" id="availability-quantity" name="so_luong" min="1" max="200" step="1" value="1" inputmode="numeric" required>
+        </label>
         <button type="submit" id="availability-submit">Tìm trang phục</button>
     </form>
 
@@ -52,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const endInput = document.getElementById('availability-end');
     const categoryInput = document.getElementById('availability-category');
     const sizeInput = document.getElementById('availability-size');
+    const quantityInput = document.getElementById('availability-quantity');
     const submitButton = document.getElementById('availability-submit');
     const feedback = document.getElementById('availability-feedback');
     const loading = document.getElementById('availability-loading');
@@ -92,13 +97,24 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/'/g, '&#39;');
     }
 
+    let activeRequestId = 0;
+    let activeController = null;
+
     async function search() {
         if (!form.reportValidity()) return;
         if (endInput.value < startInput.value) {
             feedback.textContent = 'Ngày trả phải bằng hoặc sau ngày thuê.';
             feedback.className = 'availability-feedback availability-feedback--error';
+            feedback.setAttribute('role', 'alert');
             return;
         }
+
+        const requestId = ++activeRequestId;
+        if (activeController) {
+            activeController.abort();
+        }
+        const controller = new AbortController();
+        activeController = controller;
 
         const params = new URLSearchParams({
             tu_ngay: startInput.value,
@@ -106,18 +122,33 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         if (categoryInput.value) params.set('danh_muc', categoryInput.value);
         if (sizeInput.value) params.set('co', sizeInput.value);
+        params.set('so_luong', String(Math.max(1, parseInt(quantityInput.value, 10) || 1)));
 
         loading.hidden = false;
         submitButton.disabled = true;
         feedback.textContent = '';
         feedback.className = 'availability-feedback';
+        feedback.setAttribute('role', 'status');
         results.innerHTML = '';
 
         try {
             const response = await fetch(`{{ url('/api/tim-trang-trong') }}?${params.toString()}`, {
                 headers: { 'Accept': 'application/json' },
+                signal: controller.signal,
             });
-            const data = await response.json();
+            if (requestId !== activeRequestId) return;
+
+            let data = null;
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error('Máy chủ đang bận, vui lòng thử lại.');
+            }
+            if (requestId !== activeRequestId) return;
+
+            if (!data || typeof data !== 'object') {
+                throw new Error('Máy chủ đang bận, vui lòng thử lại.');
+            }
 
             if (!response.ok) {
                 const message = data.message || 'Không thể tìm trang phục. Vui lòng kiểm tra lại ngày thuê.';
@@ -131,10 +162,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         <span>Hãy đổi ngày thuê, danh mục hoặc kích cỡ.</span>
                     </div>`;
                 feedback.textContent = '0 trang phục còn trống.';
+                feedback.className = 'availability-feedback';
+                feedback.setAttribute('role', 'status');
                 return;
             }
 
             feedback.textContent = `${data.tong_ket_qua} cỡ trang phục còn trống.`;
+            feedback.className = 'availability-feedback';
+            feedback.setAttribute('role', 'status');
             results.innerHTML = data.ket_qua.map(function (item) {
                 const image = getImageUrl(item.anh);
                 const detailUrl = `{{ url('/trang-phuc') }}/${encodeURIComponent(item.slug)}?tu_ngay=${encodeURIComponent(startInput.value)}&den_ngay=${encodeURIComponent(endInput.value)}&co_trang_phuc_id=${item.co_trang_phuc_id}`;
@@ -157,11 +192,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     </article>`;
             }).join('');
         } catch (error) {
+            if (requestId !== activeRequestId || (error && error.name === 'AbortError')) {
+                return;
+            }
             feedback.textContent = error.message || 'Không thể kết nối máy chủ.';
             feedback.className = 'availability-feedback availability-feedback--error';
+            feedback.setAttribute('role', 'alert');
         } finally {
-            loading.hidden = true;
-            submitButton.disabled = false;
+            if (requestId === activeRequestId) {
+                loading.hidden = true;
+                submitButton.disabled = false;
+                activeController = null;
+            }
         }
     }
 

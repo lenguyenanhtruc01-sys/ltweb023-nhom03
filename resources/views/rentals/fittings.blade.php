@@ -5,7 +5,7 @@
 @section('content')
 <section class="store-page fittings-page">
     <header class="store-page-heading">
-        <span class="costume-section-eyebrow">FITTING APPOINTMENT</span>
+        <span class="costume-section-eyebrow">LỊCH HẸN THỬ ĐỒ</span>
         <h1>Đặt lịch thử đồ tại cửa hàng</h1>
         <p>Chọn khung giờ thuận tiện để ghé tiệm thử trang phục và được tư vấn kích cỡ phù hợp.</p>
     </header>
@@ -13,7 +13,7 @@
     <div class="fittings-layout">
         <div class="store-card">
             <div class="store-card__heading">
-                <span class="costume-section-eyebrow">BOOKING FORM</span>
+                <span class="costume-section-eyebrow">MẪU ĐẶT LỊCH</span>
                 <h2>Thông tin lịch hẹn</h2>
             </div>
 
@@ -27,6 +27,7 @@
                         class="store-field__input"
                         type="datetime-local"
                         name="hen_luc"
+                        min="{{ now()->format('Y-m-d\TH:i') }}"
                         value="{{ old('hen_luc') }}"
                         @error('hen_luc') aria-invalid="true" aria-describedby="hen-luc-error" @enderror
                         required
@@ -76,7 +77,7 @@
 
         <section class="related">
             <div class="store-card__heading">
-                <span class="costume-section-eyebrow">YOUR APPOINTMENTS</span>
+                <span class="costume-section-eyebrow">LỊCH HẸN CỦA BẠN</span>
                 <h2>Lịch hẹn của tôi</h2>
             </div>
 
@@ -105,4 +106,38 @@
         </section>
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('.fittings-page form.stack-form');
+    if (!form) return;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalLabel = submitButton ? submitButton.textContent : '';
+
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+        if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+            return;
+        }
+        form.dataset.submitting = 'true';
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Đang gửi lịch hẹn…';
+        }
+    });
+
+    window.addEventListener('pageshow', function (event) {
+        if (!event.persisted) return;
+        delete form.dataset.submitting;
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = originalLabel;
+        }
+    });
+});
+</script>
 @endsection
