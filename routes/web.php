@@ -36,7 +36,7 @@ Route::get('/lich-thue', [CostumeController::class, 'available'])->name('rentals
 // Trang giỏ thuê của khách hàng
 Route::view('/gio-hang', 'cart.index')->name('cart.index');
 
-Route::middleware('can:view-rental-admin')->group(function () {
+Route::middleware(['auth', 'can:view-rental-admin'])->group(function () {
     Route::get('/quan-tri', [AdminDashboardController::class, 'index'])->name('rentals.admin');
     Route::get('/quan-tri/kho', [InventoryController::class, 'index'])->name('rentals.inventory');
 
@@ -68,7 +68,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/lich-thu-do', [LichThuDoController::class, 'store'])->name('fittings.store');
 });
 
-Route::middleware('can:view-rental-staff')->prefix('nhan-vien')->controller(GiaoNhanController::class)
+Route::middleware(['auth', 'can:view-rental-staff'])->prefix('nhan-vien')->controller(GiaoNhanController::class)
     ->group(function () {
         Route::get('/giao-nhan', 'index')->name('rentals.handover');
         Route::post('/phieu/{phieu}/xac-nhan-coc', 'xacNhanCoc')->name('staff.deposit');

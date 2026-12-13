@@ -30,7 +30,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             StartSession::class,
             XacThucCsrfApi::class,
         ]);
-        $middleware->redirectGuestsTo(fn () => route('home'));
+        $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

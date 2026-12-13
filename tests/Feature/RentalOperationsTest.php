@@ -72,8 +72,8 @@ class RentalOperationsTest extends TestCase
 
     public function test_operations_views_require_the_assigned_role(): void
     {
-        $this->get('/quan-tri')->assertForbidden();
-        $this->get('/nhan-vien/giao-nhan')->assertForbidden();
+        $this->get('/quan-tri')->assertRedirect(route('login'));
+        $this->get('/nhan-vien/giao-nhan')->assertRedirect(route('login'));
 
         $this->actingAs(User::factory()->create(['vai_tro' => 'khach_hang']));
         $this->get('/quan-tri/kho')->assertForbidden();
