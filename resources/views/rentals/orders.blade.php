@@ -280,7 +280,7 @@
 
                         <div class="rental-order-actions">
                             @if ($coPayOS && $coc > 0)
-                                <form class="rental-order-action-form" method="post" action="{{ route('rentals.deposit.store', $p) }}">
+                                <form class="rental-order-action-form" method="post" action="{{ route('rentals.deposit.store', $p) }}" data-khoa-gui>
                                     @csrf
                                     <button type="submit" class="rental-order-pay">
                                         <svg class="rental-order-pay__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -301,10 +301,11 @@
                                 method="post"
                                 action="{{ route('rentals.orders.cancel', $p) }}"
                                 onsubmit="return confirm('Bạn có chắc chắn muốn hủy phiếu #{{ $p->id }} không?')"
+                                data-khoa-gui
                             >
                                 @csrf
 
-                                <button type="submit" class="rental-order-cancel">
+                                <button type="submit" class="rental-order-cancel" aria-label="Hủy phiếu thuê #{{ $p->id }}">
                                     Hủy phiếu thuê
                                 </button>
                             </form>

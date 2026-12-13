@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ChiTietPhieu;
 use App\Models\CoTrangPhuc;
 use App\Models\PhieuThue;
+use App\Models\ThanhToanCoc;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -70,12 +71,12 @@ class DatThueTrangPhuc
         return max($usage);
     }
 
-    /** Số chiếc tối thiểu cỡ này phải có để đủ giao mọi phiếu còn hiệu lực từ hôm nay trở đi. */
+    /** Số chiếc tối thiểu cỡ này phải có để đáp ứng mọi lượt giữ đồ từ hôm nay. */
     public function soChiecDaCamKet(CoTrangPhuc $size): int
     {
         $homNay = CarbonImmutable::today();
         $cuoi = PhieuThue::query()
-            ->whereIn('trang_thai', ['cho_coc', 'da_coc', 'dang_thue'])
+            ->whereIn('trang_thai', PhieuThue::STOCK_STATUSES)
             ->whereHas('chiTiet', fn ($q) => $q->where('co_trang_phuc_id', $size->id))
             ->max('den_ngay');
         if ($cuoi === null) {
@@ -87,6 +88,26 @@ class DatThueTrangPhuc
         return $this->soChiecGiuCaoNhat($size->id, $homNay, $cuoi);
     }
 
+    /** @return list<int> */
+    public function phieuThieuDo(CoTrangPhuc $size): array
+    {
+        if ($this->soChiecDaCamKet($size) <= $size->so_chiec) {
+            return [];
+        }
+
+        $homNay = CarbonImmutable::today();
+
+        return PhieuThue::whereIn('trang_thai', ['cho_coc', 'da_coc'])
+            ->whereDate('den_ngay', '>=', $homNay)
+            ->whereHas('chiTiet', fn ($q) => $q->where('co_trang_phuc_id', $size->id))
+            ->orderBy('id')->get(['id', 'tu_ngay', 'den_ngay'])
+            ->filter(fn (PhieuThue $phieu) => $this->soChiecGiuCaoNhat(
+                $size->id, $homNay->max(CarbonImmutable::instance($phieu->tu_ngay)),
+                CarbonImmutable::instance($phieu->den_ngay),
+            ) > $size->so_chiec)
+            ->modelKeys();
+    }
+
     private function danhSachNgay(CarbonImmutable $tuNgay, CarbonImmutable $denNgay): array
     {
         $dates = [];
@@ -94,6 +115,19 @@ class DatThueTrangPhuc
             $dates[] = $day->toDateString();
         }
         return $dates;
+    }
+
+    public static function huyPhieuChoCocHetHan(): void
+    {
+        $bayGio = CarbonImmutable::now();
+
+        PhieuThue::where('trang_thai', 'cho_coc')
+            ->where('created_at', '<', $bayGio->subHours((int) config('rentals.han_giu_cho_coc_gio')))
+            ->whereDoesntHave('thanhToanCoc', fn ($q) => $q
+                ->where('trang_thai', ThanhToanCoc::CHO_THANH_TOAN)
+                ->where('het_han_luc', '>', $bayGio)
+                ->whereNull('nhan_luc'))
+            ->update(['trang_thai' => 'da_huy', 'huy_luc' => $bayGio]);
     }
 
     public function dat(User $khach, CarbonImmutable $tuNgay, CarbonImmutable $denNgay, array $items): PhieuThue
@@ -140,7 +174,17 @@ class DatThueTrangPhuc
             array_values($normalized)
         );
 
+        self::huyPhieuChoCocHetHan();
+
         return DB::transaction(function () use ($khach, $tuNgay, $denNgay, $items) {
+            // Khóa khách để các yêu cầu đặt đồng thời cùng dùng một giới hạn.
+            User::whereKey($khach->id)->lockForUpdate()->firstOrFail();
+            if (PhieuThue::where('khach_hang_id', $khach->id)->where('trang_thai', 'cho_coc')->count() >= 3) {
+                throw ValidationException::withMessages([
+                    'phieu_thue' => 'Bạn chỉ có thể giữ tối đa 3 phiếu chờ cọc.',
+                ]);
+            }
+
             $ids = array_map(
                 fn (array $item): int => (int) $item['co_trang_phuc_id'],
                 $items

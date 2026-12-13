@@ -5,6 +5,7 @@ namespace App\Http\Controllers\NhanVien;
 use App\Http\Controllers\Controller;
 use App\Models\LichThuDo;
 use App\Models\PhieuThue;
+use App\Services\DatThueTrangPhuc;
 use App\Models\ThanhToanCoc;
 use App\Services\NghiepVuPhieuThue;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,8 @@ class GiaoNhanController extends Controller
 {
     public function index(Request $request): View
     {
+        DatThueTrangPhuc::huyPhieuChoCocHetHan();
+
         $ngay = Carbon::parse($request->validate(['ngay' => ['nullable', 'date']])['ngay'] ?? today())->startOfDay();
         $kemTheo = ['khachHang', 'chiTiet.coTrangPhuc.mauTrangPhuc'];
 
@@ -25,7 +28,7 @@ class GiaoNhanController extends Controller
             'canGiao' => PhieuThue::with($kemTheo)->where('trang_thai', 'da_coc')
                 ->whereDate('tu_ngay', '<=', $ngay)->orderBy('tu_ngay')->get(),
             'canNhan' => PhieuThue::with($kemTheo)->where('trang_thai', 'dang_thue')
-                ->whereDate('den_ngay', '<=', $ngay)->orderBy('den_ngay')->get(),
+                ->orderBy('den_ngay')->get(),
             'lichThu' => LichThuDo::with(['khachHang', 'mauTrangPhuc'])
                 ->whereDate('hen_luc', $ngay)->orderBy('hen_luc')->get(),
             'cocCanDoiSoat' => ThanhToanCoc::where('trang_thai', ThanhToanCoc::CAN_DOI_SOAT)->latest('nhan_luc')->get(),
@@ -61,13 +64,18 @@ class GiaoNhanController extends Controller
             'tinh_trang.*.*' => ['nullable', 'integer', 'min:0'],
         ])['tinh_trang'];
 
-        $phieu = $nghiepVu->traDo($phieu, $request->user(), $tinhTrang, now());
+        ['phieu' => $phieu, 'phieu_thieu_do' => $phieuThieuDo] = $nghiepVu->traDo($phieu, $request->user(), $tinhTrang, now());
 
-        return redirect()->route('rentals.handover')->with('thong_bao', sprintf(
+        $thongBao = sprintf(
             'Phiếu #%d: %s. Tổng phí %s ₫, hoàn cọc %s ₫, thu thêm %s ₫.',
             $phieu->id, $phieu->nhanTrangThai(), number_format($phieu->tong_phi, 0, ',', '.'),
             number_format($phieu->tien_hoan_coc, 0, ',', '.'), number_format($phieu->tien_thu_them, 0, ',', '.'),
-        ));
+        );
+        if ($phieuThieuDo !== []) {
+            $thongBao .= ' Cảnh báo: Thiếu đồ cho phiếu #'.implode(', #', $phieuThieuDo).'.';
+        }
+
+        return redirect()->route('rentals.handover')->with('thong_bao', $thongBao);
     }
 
     public function xacNhanLichThu(LichThuDo $lich): RedirectResponse

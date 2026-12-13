@@ -45,7 +45,7 @@
     </form>
 
     <p id="availability-feedback" class="availability-feedback" role="status" aria-live="polite"></p>
-    <div id="availability-loading" class="availability-loading" hidden>Đang tìm trang phục...</div>
+    <div id="availability-loading" class="availability-loading" role="status" aria-live="polite" hidden>Đang tìm trang phục...</div>
     <div id="availability-results" class="availability-results"></div>
 </section>
 
@@ -172,7 +172,12 @@ document.addEventListener('DOMContentLoaded', function () {
             feedback.setAttribute('role', 'status');
             results.innerHTML = data.ket_qua.map(function (item) {
                 const image = getImageUrl(item.anh);
-                const detailUrl = `{{ url('/trang-phuc') }}/${encodeURIComponent(item.slug)}?tu_ngay=${encodeURIComponent(startInput.value)}&den_ngay=${encodeURIComponent(endInput.value)}&co_trang_phuc_id=${item.co_trang_phuc_id}`;
+                const detailParams = new URLSearchParams({
+                    tu_ngay: params.get('tu_ngay'),
+                    den_ngay: params.get('den_ngay'),
+                    co_trang_phuc_id: item.co_trang_phuc_id,
+                });
+                const detailUrl = `{{ url('/trang-phuc') }}/${encodeURIComponent(item.slug)}?${detailParams}`;
                 const categoryName = escapeHtml(item.danh_muc?.ten || '');
                 const costumeName = escapeHtml(item.ten_mau);
                 const sizeName = escapeHtml(item.co);

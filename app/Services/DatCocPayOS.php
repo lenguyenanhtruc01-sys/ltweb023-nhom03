@@ -81,6 +81,9 @@ class DatCocPayOS
             if ($phieu->trang_thai !== 'cho_coc' || $soTien <= 0) {
                 throw ValidationException::withMessages(['thanh_toan' => 'Phiếu này không có khoản cọc đang chờ thanh toán.']);
             }
+            if ($phieu->tu_ngay->lt(today())) {
+                throw ValidationException::withMessages(['thanh_toan' => 'Phiếu đã qua ngày bắt đầu thuê. Vui lòng liên hệ cửa hàng.']);
+            }
             if ($phieu->thanhToanCoc()->where('trang_thai', ThanhToanCoc::CAN_DOI_SOAT)->exists()) {
                 throw ValidationException::withMessages(['thanh_toan' => 'Khoản cọc đang cần đối soát. Vui lòng liên hệ cửa hàng.']);
             }
@@ -163,7 +166,8 @@ class DatCocPayOS
 
             $hopLe = $daTatToan && $soTien === $giaoDich->so_tien
                 && $giaoDich->trang_thai === ThanhToanCoc::CHO_THANH_TOAN
-                && $phieu->trang_thai === 'cho_coc' && $soTien === $phieu->tienCocCanThu();
+                && $phieu->trang_thai === 'cho_coc' && $phieu->tu_ngay->gte(today())
+                && $soTien === $phieu->tienCocCanThu();
 
             if ($hopLe) {
                 $this->nghiepVu->xacNhanCoc($phieu, ['ma_giao_dich_coc' => 'PAYOS'.$giaoDich->order_code]);

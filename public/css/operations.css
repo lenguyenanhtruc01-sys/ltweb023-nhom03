@@ -1381,6 +1381,10 @@ textarea:focus-visible,
     outline-offset: 2px;
 }
 
+.ops-input[aria-invalid="true"],
+.ops-select[aria-invalid="true"],
+.ops-textarea[aria-invalid="true"],
+.ops-table-input[aria-invalid="true"],
 .return-table__input[aria-invalid="true"] {
     border-color: var(--error-text);
     background: #fffbfa;
@@ -1619,6 +1623,10 @@ textarea:focus-visible,
 }
 
 @media (max-width: 48rem) {
+    .ops-header {
+        position: relative;
+    }
+
     .ops-page-heading {
         padding: 1.4rem 1.35rem;
         border-radius: var(--radius-lg);

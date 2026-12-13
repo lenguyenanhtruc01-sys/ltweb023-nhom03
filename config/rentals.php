@@ -2,6 +2,8 @@
 
 // Chính sách phí khi trả đồ. Mọi khoản đều tính ở máy chủ, xem App\Services\NghiepVuPhieuThue.
 return [
+    'han_giu_cho_coc_gio' => 24,
+
     // Phí trễ mỗi ngày mỗi chiếc = hệ số × giá thuê ngày của chiếc đó.
     'he_so_phi_tre_ngay' => 1,
 

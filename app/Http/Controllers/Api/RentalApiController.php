@@ -152,9 +152,9 @@ class RentalApiController extends Controller
         $data = $request->validate([
             'tu_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'den_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:tu_ngay'],
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.co_trang_phuc_id' => ['required', 'integer', 'distinct'],
-            'items.*.so_luong' => ['required', 'integer', 'min:1'],
+            'items.*.so_luong' => ['required', 'integer', 'min:1', 'max:200'],
         ]);
 
         $items = array_map(

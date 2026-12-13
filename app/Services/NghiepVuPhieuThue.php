@@ -75,8 +75,9 @@ class NghiepVuPhieuThue
     /**
      * Nhận trả toàn bộ phiếu. $tinhTrang: [chi_tiet_phieu_id => [tot|hong_nhe|hong_nang|mat => số chiếc]].
      * Tổng số chiếc khai cho mỗi dòng phải bằng số chiếc đã thuê của dòng đó.
+     * @return array{phieu: PhieuThue, phieu_thieu_do: list<int>}
      */
-    public function traDo(PhieuThue $phieu, User $nhanVien, array $tinhTrang, CarbonInterface $luc): PhieuThue
+    public function traDo(PhieuThue $phieu, User $nhanVien, array $tinhTrang, CarbonInterface $luc): array
     {
         return DB::transaction(function () use ($phieu, $nhanVien, $tinhTrang, $luc) {
             // Khóa phiếu để hai lần bấm "nhận trả" không ghi trùng kiểm tra.
@@ -84,6 +85,7 @@ class NghiepVuPhieuThue
             $this->batBuocTrangThai($phieu, 'dang_thue');
 
             $ketQua = self::tinhPhiTraDo($phieu, $tinhTrang, $luc);
+            $coBiMat = [];
 
             foreach ($ketQua['dong'] as $dong) {
                 $dong['chi_tiet']->kiemTraTraDo()->forceCreate([
@@ -99,7 +101,10 @@ class NghiepVuPhieuThue
                 // Chiếc khai mất không còn để cho thuê: trừ khỏi số chiếc của cỡ.
                 if ($dong['tinh_trang'] === 'mat') {
                     $co = CoTrangPhuc::whereKey($dong['chi_tiet']->co_trang_phuc_id)->lockForUpdate()->first();
-                    $co?->forceFill(['so_chiec' => max(0, $co->so_chiec - $dong['so_luong'])])->save();
+                    if ($co !== null) {
+                        $co->forceFill(['so_chiec' => max(0, $co->so_chiec - $dong['so_luong'])])->save();
+                        $coBiMat[$co->id] = $co;
+                    }
                 }
             }
 
@@ -111,7 +116,12 @@ class NghiepVuPhieuThue
                 'tien_thu_them' => $ketQua['tien_thu_them'],
             ])->save();
 
-            return $phieu;
+            $phieuThieuDo = [];
+            foreach ($coBiMat as $co) {
+                array_push($phieuThieuDo, ...app(DatThueTrangPhuc::class)->phieuThieuDo($co));
+            }
+
+            return ['phieu' => $phieu, 'phieu_thieu_do' => array_values(array_unique($phieuThieuDo))];
         });
     }
 

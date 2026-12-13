@@ -21,10 +21,10 @@ Route::get('/uu-dai-lop', [CostumeExtensionApiController::class, 'classDiscount'
 Route::post('/payos/webhook', [ThanhToanCocController::class, 'webhook'])
     ->withoutMiddleware([StartSession::class, XacThucCsrfApi::class])->name('api.payos.webhook');
 
-Route::post('/dang-ky', [AuthApiController::class, 'register'])->name('api.register');
-Route::post('/register', [AuthApiController::class, 'register']);
-Route::post('/dang-nhap', [AuthApiController::class, 'login'])->name('api.login');
-Route::post('/login', [AuthApiController::class, 'login']);
+Route::post('/dang-ky', [AuthApiController::class, 'register'])->middleware('throttle:dang-ky')->name('api.register');
+Route::post('/register', [AuthApiController::class, 'register'])->middleware('throttle:dang-ky');
+Route::post('/dang-nhap', [AuthApiController::class, 'login'])->middleware('throttle:dang-nhap')->name('api.login');
+Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:dang-nhap');
 
 Route::get('/tim-trang-trong', [RentalApiController::class, 'search'])->name('api.rentals.available');
 Route::get('/tim-kiem-trang-trong', [RentalApiController::class, 'search']);

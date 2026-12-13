@@ -75,7 +75,7 @@
 
                 <div class="dat-coc-footer">
                     @if ($phieu->trang_thai === 'cho_coc' && in_array($trangThai, ['cho_thanh_toan', 'da_huy', 'het_han'], true))
-                        <form class="inline-form dat-coc-retry-form" method="post" action="{{ route('rentals.deposit.store', $phieu) }}">
+                        <form class="inline-form dat-coc-retry-form" method="post" action="{{ route('rentals.deposit.store', $phieu) }}" data-khoa-gui>
                             @csrf
                             <button type="submit" class="dat-coc-btn dat-coc-btn--secondary">{{ $trangThai === 'cho_thanh_toan' ? 'Kiểm tra lại với payOS' : 'Tạo mã QR mới' }}</button>
                         </form>

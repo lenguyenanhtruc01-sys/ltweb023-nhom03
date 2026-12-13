@@ -19,7 +19,7 @@
         $bang = [
             ['id' => 'sec-cho-coc', 'tieu_de' => 'Chờ xác nhận cọc', 'ds' => $choCoc, 'route' => 'staff.deposit', 'nut' => 'Xác nhận đã nhận cọc'],
             ['id' => 'sec-can-giao', 'tieu_de' => 'Phiếu cần giao', 'ds' => $canGiao, 'route' => 'staff.deliver', 'nut' => 'Đã giao đồ'],
-            ['id' => 'sec-can-nhan', 'tieu_de' => 'Phiếu đến hạn trả (gồm phiếu quá hạn)', 'ds' => $canNhan, 'route' => 'staff.return.form', 'nut' => 'Kiểm tra trả đồ'],
+            ['id' => 'sec-can-nhan', 'tieu_de' => 'Phiếu đang thuê', 'ds' => $canNhan, 'route' => 'staff.return.form', 'nut' => 'Kiểm tra trả đồ'],
         ];
     @endphp
 
@@ -40,7 +40,7 @@
         </a>
         <a class="ops-summary-card" href="#sec-can-nhan">
             <span class="ops-summary-card__label">Phiếu đến hạn trả</span>
-            <span class="ops-summary-card__value">{{ $canNhan->count() }}</span>
+            <span class="ops-summary-card__value">{{ $canNhan->where('den_ngay', '<=', $ngay)->count() }}</span>
         </a>
         <a class="ops-summary-card" href="#sec-lich-thu">
             <span class="ops-summary-card__label">Lịch thử đồ ({{ $ngay->format('d/m') }})</span>
@@ -129,8 +129,10 @@
                                             @if ($b['route'] === 'staff.return.form')
                                                 @if ($p->den_ngay->lt($ngay))
                                                     <span class="ops-status ops-status--error">Quá hạn</span>
-                                                @else
+                                                @elseif ($p->den_ngay->eq($ngay))
                                                     <span class="ops-status ops-status--warning">Đến hạn</span>
+                                                @else
+                                                    <span class="ops-status ops-status--neutral">Đang thuê</span>
                                                 @endif
                                             @endif
                                         </div>
@@ -144,7 +146,7 @@
                                                 aria-label="{{ $b['nut'] }} phiếu #{{ $p->id }} – {{ $p->khachHang->name }}"
                                             >{{ $b['nut'] }}</a>
                                         @else
-                                            <form class="inline-form" method="post" action="{{ route($b['route'], $p) }}">
+                                            <form class="inline-form" method="post" action="{{ route($b['route'], $p) }}" data-khoa-gui>
                                                 @csrf
                                                 <button
                                                     type="submit"
@@ -192,7 +194,7 @@
                                 <td class="ops-cell-wrap">{{ $l->ghi_chu ?: '—' }}</td>
                                 <td>
                                     @if ($l->trang_thai === 'cho_xac_nhan')
-                                        <form class="inline-form" method="post" action="{{ route('staff.fitting.confirm', $l) }}">
+                                        <form class="inline-form" method="post" action="{{ route('staff.fitting.confirm', $l) }}" data-khoa-gui>
                                             @csrf
                                             <button
                                                 type="submit"

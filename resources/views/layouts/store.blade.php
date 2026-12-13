@@ -471,5 +471,69 @@
         </script>
     @endauth
 
+    <script>
+        (function () {
+            const noiDungGoc = new WeakMap();
+
+            function layNutGui(form, submitter) {
+                const nut = Array.from(
+                    form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]')
+                );
+                if (submitter && !nut.includes(submitter)) {
+                    nut.push(submitter);
+                }
+                return nut;
+            }
+
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-khoa-gui') || event.defaultPrevented) {
+                    return;
+                }
+                if (form.dataset.dangGui === '1') {
+                    event.preventDefault();
+                    return;
+                }
+                if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                    return;
+                }
+                form.dataset.dangGui = '1';
+                layNutGui(form, event.submitter).forEach(function (btn) {
+                    if (btn.disabled) return;
+                    if (btn instanceof HTMLInputElement) {
+                        noiDungGoc.set(btn, btn.value);
+                        btn.value = 'Đang xử lý…';
+                    } else {
+                        noiDungGoc.set(btn, Array.from(btn.childNodes));
+                        btn.textContent = 'Đang xử lý…';
+                    }
+                    btn.disabled = true;
+                    btn.dataset.khoaGuiNut = '1';
+                });
+            });
+
+            window.addEventListener('pageshow', function (event) {
+                if (!event.persisted) return;
+                document.querySelectorAll('form[data-khoa-gui][data-dang-gui="1"]').forEach(function (form) {
+                    delete form.dataset.dangGui;
+                    layNutGui(form).forEach(function (btn) {
+                        if (btn.dataset.khoaGuiNut !== '1') return;
+                        delete btn.dataset.khoaGuiNut;
+                        btn.disabled = false;
+                        if (noiDungGoc.has(btn)) {
+                            const goc = noiDungGoc.get(btn);
+                            if (btn instanceof HTMLInputElement) {
+                                btn.value = goc;
+                            } else {
+                                btn.replaceChildren.apply(btn, goc);
+                            }
+                            noiDungGoc.delete(btn);
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+
 </body>
 </html>

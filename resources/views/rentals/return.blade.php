@@ -30,7 +30,7 @@
             </div>
         </div>
 
-        <form method="post" action="{{ route('staff.return', $phieu) }}" class="return-form">
+        <form method="post" action="{{ route('staff.return', $phieu) }}" class="return-form" data-khoa-gui>
             @csrf
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tình trạng từng dòng">
                 <table>

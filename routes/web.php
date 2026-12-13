@@ -17,14 +17,14 @@ Route::get('/trang-phuc/{slug}', [CostumeController::class, 'show'])->name('cost
 
 Route::middleware('guest')->group(function () {
     Route::get('/dang-nhap', [WebAuthController::class, 'showLogin'])->name('login');
-    Route::post('/dang-nhap', [WebAuthController::class, 'login']);
+    Route::post('/dang-nhap', [WebAuthController::class, 'login'])->middleware('throttle:dang-nhap');
     Route::get('/login', [WebAuthController::class, 'showLogin']);
-    Route::post('/login', [WebAuthController::class, 'login']);
+    Route::post('/login', [WebAuthController::class, 'login'])->middleware('throttle:dang-nhap');
 
     Route::get('/dang-ky', [WebAuthController::class, 'showRegister'])->name('register');
-    Route::post('/dang-ky', [WebAuthController::class, 'register']);
+    Route::post('/dang-ky', [WebAuthController::class, 'register'])->middleware('throttle:dang-ky');
     Route::get('/register', [WebAuthController::class, 'showRegister']);
-    Route::post('/register', [WebAuthController::class, 'register']);
+    Route::post('/register', [WebAuthController::class, 'register'])->middleware('throttle:dang-ky');
 });
 
 Route::middleware('auth')->group(function () {

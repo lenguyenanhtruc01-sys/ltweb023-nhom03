@@ -182,6 +182,14 @@
             required
         >
 
+        <div id="cart-search-dates" hidden>
+            <label for="cart-search-start">Ngày thuê</label>
+            <input type="date" id="cart-search-start" min="{{ today()->toDateString() }}"
+                   max="{{ today()->addDays(\App\Services\DatThueTrangPhuc::DAT_TRUOC_TOI_DA_NGAY)->toDateString() }}">
+            <label for="cart-search-end">Ngày trả</label>
+            <input type="date" id="cart-search-end">
+        </div>
+
         <button type="submit" class="costume-add-cart__button">
             Thêm vào giỏ thuê
             <span aria-hidden="true">→</span>
@@ -935,6 +943,34 @@ document.addEventListener('DOMContentLoaded', function () {
         quantityInput.value = 1;
     });
 
+    const query = new URLSearchParams(window.location.search);
+    const requestedSize = Array.from(sizeSelect.options).find(option =>
+        option.value && !option.disabled && option.value === query.get('co_trang_phuc_id')
+    );
+    if (requestedSize) {
+        sizeSelect.value = requestedSize.value;
+        sizeSelect.dispatchEvent(new Event('change'));
+    }
+
+    const dateFields = document.getElementById('cart-search-dates');
+    const startInput = document.getElementById('cart-search-start');
+    const endInput = document.getElementById('cart-search-end');
+    const maxRentalDays = @js(\App\Services\DatThueTrangPhuc::THUE_TOI_DA_NGAY);
+    function validRentalDates() {
+        return startInput.value && endInput.value && startInput.validity.valid
+            && endInput.value >= startInput.value
+            && (endInput.valueAsNumber - startInput.valueAsNumber) / 86400000 < maxRentalDays;
+    }
+
+    startInput.value = query.get('tu_ngay') || '';
+    endInput.value = query.get('den_ngay') || '';
+    if (validRentalDates()) {
+        dateFields.hidden = false;
+        startInput.required = endInput.required = true;
+    } else {
+        startInput.value = endInput.value = '';
+    }
+
     function setAddCartFeedback(text, isError) {
         feedback.textContent = text;
         feedback.className = 'costume-add-cart__feedback ' + (
@@ -948,6 +984,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // Thêm sản phẩm vào localStorage
     form.addEventListener('submit', function (event) {
         event.preventDefault();
+
+        if (!dateFields.hidden && !validRentalDates()) {
+            setAddCartFeedback(`Ngày trả phải bằng hoặc sau ngày thuê. Mỗi phiếu thuê tối đa ${maxRentalDays} ngày.`, true);
+            return;
+        }
 
         const option = sizeSelect.selectedOptions[0];
 
@@ -1017,6 +1058,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+            if (!dateFields.hidden) {
+                localStorage.setItem('rental_dates', JSON.stringify({ start: startInput.value, end: endInput.value }));
+            }
 
             updateCartCount();
 

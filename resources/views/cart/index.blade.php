@@ -122,7 +122,7 @@
                 →
             </button>
 
-            <p id="cart-checkout-feedback" class="cart-date-feedback" role="status"></p>
+            <p id="cart-checkout-feedback" class="cart-date-feedback" role="status" aria-live="polite"></p>
 
             <a class="rental-cart-continue"
                href="{{ route('costumes.index') }}">

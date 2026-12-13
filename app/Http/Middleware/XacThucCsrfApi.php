@@ -16,6 +16,19 @@ class XacThucCsrfApi extends ValidateCsrfToken
 {
     public function handle($request, Closure $next)
     {
+        if ($request->isMethod('POST') && $request->is('api/dang-nhap', 'api/login', 'api/dang-ky', 'api/register')) {
+            $nguon = $request->header('Origin') ?? $request->header('Referer');
+            if ($nguon !== null) {
+                $host = parse_url($nguon, PHP_URL_HOST);
+                $hostUngDung = parse_url(config('app.url'), PHP_URL_HOST);
+
+                abort_unless(is_string($host) && (
+                    strcasecmp($host, $request->getHost()) === 0
+                    || (is_string($hostUngDung) && strcasecmp($host, $hostUngDung) === 0)
+                ), 419, 'Nguồn yêu cầu không hợp lệ.');
+            }
+        }
+
         if ($request instanceof Request && ! $this->coCookieDangNhap($request)) {
             $response = $next($request);
 

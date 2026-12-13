@@ -11,7 +11,7 @@
     </header>
 
     <div class="auth-card__body">
-        <form method="post" action="{{ route('login') }}" class="auth-form">
+        <form method="post" action="{{ route('login') }}" class="auth-form" data-khoa-gui>
             @csrf
 
             <div class="store-field">

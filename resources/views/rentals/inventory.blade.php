@@ -29,7 +29,7 @@
             <div class="panel__head">
                 <div class="panel__head-text">
                     <h2 id="category-title">Quản lý danh mục</h2>
-                    <p class="panel__sub">Tạo mới, đổi tên hoặc điều chỉnh slug cho các nhóm trang phục.</p>
+                    <p class="panel__sub">Tạo mới, đổi tên hoặc điều chỉnh đường dẫn cho các nhóm trang phục.</p>
                 </div>
                 <span class="ops-count-pill">{{ $categories->count() }} danh mục</span>
             </div>
@@ -42,7 +42,7 @@
                     <input id="cat-new-ten" class="ops-input" type="text" name="ten" value="{{ old('_form') === 'category_create' ? old('ten') : '' }}" placeholder="VD: Áo dài, Đồ kỷ yếu" required>
                 </label>
                 <label class="ops-field" for="cat-new-slug">
-                    <span>Slug (tùy chọn)</span>
+                    <span>Đường dẫn (tùy chọn)</span>
                     <input id="cat-new-slug" class="ops-input" type="text" name="slug" value="{{ old('_form') === 'category_create' ? old('slug') : '' }}" placeholder="ao-dai">
                 </label>
                 <div class="ops-form-actions">
@@ -55,34 +55,49 @@
                     <thead>
                         <tr>
                             <th scope="col">Tên danh mục</th>
-                            <th scope="col">Slug</th>
+                            <th scope="col">Đường dẫn (URL)</th>
                             <th scope="col" class="number">Số mẫu</th>
                             <th scope="col">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($categories as $category)
+                            @php
+                                $isCategoryUpdate = old('_form') === 'category_update_' . $category->id;
+                            @endphp
                             <tr>
                                 <td>
                                     <input
                                         class="ops-table-input"
                                         type="text"
                                         name="ten"
-                                        value="{{ $category->ten }}"
+                                        value="{{ $isCategoryUpdate ? old('ten') : $category->ten }}"
                                         form="cat-update-{{ $category->id }}"
                                         aria-label="Tên danh mục {{ $category->ten }}"
+                                        @if ($isCategoryUpdate && $errors->has('ten')) aria-invalid="true" aria-describedby="cat-update-{{ $category->id }}-ten-error" @endif
                                         required
                                     >
+                                    @if ($isCategoryUpdate)
+                                        @error('ten')
+                                            <p id="cat-update-{{ $category->id }}-ten-error" class="ops-field__error" role="alert">{{ $message }}</p>
+                                        @enderror
+                                    @endif
                                 </td>
                                 <td>
                                     <input
                                         class="ops-table-input ops-table-input--mono"
                                         type="text"
                                         name="slug"
-                                        value="{{ $category->slug }}"
+                                        value="{{ $isCategoryUpdate ? old('slug') : $category->slug }}"
                                         form="cat-update-{{ $category->id }}"
-                                        aria-label="Slug danh mục {{ $category->ten }}"
+                                        aria-label="Đường dẫn (URL) danh mục {{ $category->ten }}"
+                                        @if ($isCategoryUpdate && $errors->has('slug')) aria-invalid="true" aria-describedby="cat-update-{{ $category->id }}-slug-error" @endif
                                     >
+                                    @if ($isCategoryUpdate)
+                                        @error('slug')
+                                            <p id="cat-update-{{ $category->id }}-slug-error" class="ops-field__error" role="alert">{{ $message }}</p>
+                                        @enderror
+                                    @endif
                                 </td>
                                 <td class="number">
                                     <span class="ops-count-pill">{{ $category->mau_trang_phuc_count }}</span>
@@ -97,7 +112,8 @@
                                         >
                                             @csrf
                                             @method('PUT')
-                                            <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Lưu</button>
+                                            <input type="hidden" name="_form" value="category_update_{{ $category->id }}">
+                                            <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm" aria-label="Lưu danh mục {{ $category->ten }}">Lưu</button>
                                         </form>
                                         <form
                                             method="post"
@@ -107,7 +123,7 @@
                                         >
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm">Xóa</button>
+                                            <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm" aria-label="Xóa danh mục {{ $category->ten }}">Xóa</button>
                                         </form>
                                     </div>
                                 </td>
@@ -145,7 +161,7 @@
                     <input id="costume-new-name" class="ops-input" type="text" name="ten" value="{{ old('_form') === 'costume_create' ? old('ten') : '' }}" placeholder="VD: Áo dài trắng lụa" required>
                 </label>
                 <label class="ops-field" for="costume-new-slug">
-                    <span>Slug (tùy chọn)</span>
+                    <span>Đường dẫn (tùy chọn)</span>
                     <input id="costume-new-slug" class="ops-input" type="text" name="slug" value="{{ old('_form') === 'costume_create' ? old('slug') : '' }}" placeholder="ao-dai-trang-lua">
                 </label>
                 <label class="ops-field" for="costume-new-images">
@@ -194,35 +210,88 @@
                                 >
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm">Xóa mẫu</button>
+                                    <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm" aria-label="Xóa mẫu {{ $costume->ten }}">Xóa mẫu</button>
                                 </form>
                             </header>
 
+                            @php
+                                $isCostumeUpdate = old('_form') === 'costume_update_' . $costume->id;
+                            @endphp
                             <form method="post" action="{{ route('admin.costumes.update', $costume) }}" class="ops-form-grid">
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="_form" value="costume_update_{{ $costume->id }}">
                                 <label class="ops-field" for="costume-{{ $costume->id }}-cat">
                                     <span>Danh mục</span>
-                                    <select id="costume-{{ $costume->id }}-cat" class="ops-select" name="danh_muc_id" required>
+                                    <select
+                                        id="costume-{{ $costume->id }}-cat"
+                                        class="ops-select"
+                                        name="danh_muc_id"
+                                        @if ($isCostumeUpdate && $errors->has('danh_muc_id')) aria-invalid="true" aria-describedby="costume-{{ $costume->id }}-cat-error" @endif
+                                        required
+                                    >
                                         @foreach ($categories as $category)
-                                            <option value="{{ $category->id }}" @selected($category->id === $costume->danh_muc_id)>{{ $category->ten }}</option>
+                                            <option value="{{ $category->id }}" @selected((string) ($isCostumeUpdate ? old('danh_muc_id') : $costume->danh_muc_id) === (string) $category->id)>{{ $category->ten }}</option>
                                         @endforeach
                                     </select>
+                                    @if ($isCostumeUpdate)
+                                        @error('danh_muc_id')
+                                            <span id="costume-{{ $costume->id }}-cat-error" class="ops-field__error" role="alert">{{ $message }}</span>
+                                        @enderror
+                                    @endif
                                 </label>
                                 <label class="ops-field" for="costume-{{ $costume->id }}-name">
                                     <span>Tên mẫu</span>
-                                    <input id="costume-{{ $costume->id }}-name" class="ops-input" type="text" name="ten" value="{{ $costume->ten }}" required>
+                                    <input
+                                        id="costume-{{ $costume->id }}-name"
+                                        class="ops-input"
+                                        type="text"
+                                        name="ten"
+                                        value="{{ $isCostumeUpdate ? old('ten') : $costume->ten }}"
+                                        @if ($isCostumeUpdate && $errors->has('ten')) aria-invalid="true" aria-describedby="costume-{{ $costume->id }}-name-error" @endif
+                                        required
+                                    >
+                                    @if ($isCostumeUpdate)
+                                        @error('ten')
+                                            <span id="costume-{{ $costume->id }}-name-error" class="ops-field__error" role="alert">{{ $message }}</span>
+                                        @enderror
+                                    @endif
                                 </label>
                                 <label class="ops-field" for="costume-{{ $costume->id }}-slug">
-                                    <span>Slug</span>
-                                    <input id="costume-{{ $costume->id }}-slug" class="ops-input ops-table-input--mono" type="text" name="slug" value="{{ $costume->slug }}" required>
+                                    <span>Đường dẫn (URL)</span>
+                                    <input
+                                        id="costume-{{ $costume->id }}-slug"
+                                        class="ops-input ops-table-input--mono"
+                                        type="text"
+                                        name="slug"
+                                        value="{{ $isCostumeUpdate ? old('slug') : $costume->slug }}"
+                                        @if ($isCostumeUpdate && $errors->has('slug')) aria-invalid="true" aria-describedby="costume-{{ $costume->id }}-slug-error" @endif
+                                        required
+                                    >
+                                    @if ($isCostumeUpdate)
+                                        @error('slug')
+                                            <span id="costume-{{ $costume->id }}-slug-error" class="ops-field__error" role="alert">{{ $message }}</span>
+                                        @enderror
+                                    @endif
                                 </label>
                                 <label class="ops-field ops-form-span-full" for="costume-{{ $costume->id }}-desc">
                                     <span>Mô tả</span>
-                                    <input id="costume-{{ $costume->id }}-desc" class="ops-input" type="text" name="mo_ta" value="{{ $costume->mo_ta }}">
+                                    <input
+                                        id="costume-{{ $costume->id }}-desc"
+                                        class="ops-input"
+                                        type="text"
+                                        name="mo_ta"
+                                        value="{{ $isCostumeUpdate ? old('mo_ta') : $costume->mo_ta }}"
+                                        @if ($isCostumeUpdate && $errors->has('mo_ta')) aria-invalid="true" aria-describedby="costume-{{ $costume->id }}-desc-error" @endif
+                                    >
+                                    @if ($isCostumeUpdate)
+                                        @error('mo_ta')
+                                            <span id="costume-{{ $costume->id }}-desc-error" class="ops-field__error" role="alert">{{ $message }}</span>
+                                        @enderror
+                                    @endif
                                 </label>
                                 <div class="ops-form-actions ops-form-span-full">
-                                    <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Cập nhật mẫu</button>
+                                    <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm" aria-label="Cập nhật mẫu {{ $costume->ten }}">Cập nhật mẫu</button>
                                 </div>
                             </form>
 
@@ -240,7 +309,7 @@
                                         <input id="costume-{{ $costume->id }}-caption" class="ops-input" type="text" name="mo_ta_anh" value="{{ old('_form') === 'image_create_' . $costume->id ? old('mo_ta_anh') : '' }}" placeholder="Mặt trước / phụ kiện">
                                     </label>
                                     <div class="ops-form-actions">
-                                        <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm">Tải ảnh lên</button>
+                                        <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm" aria-label="Tải ảnh lên cho {{ $costume->ten }}">Tải ảnh lên</button>
                                     </div>
                                 </form>
 
@@ -261,7 +330,7 @@
                                                 >
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm ops-btn--full">Xóa ảnh</button>
+                                                    <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm ops-btn--full" aria-label="Xóa ảnh {{ $loop->iteration }} của {{ $costume->ten }}">Xóa ảnh</button>
                                                 </form>
                                             </div>
                                         @endforeach
@@ -343,7 +412,7 @@
                                                         @csrf
                                                         @method('PUT')
                                                         <input type="hidden" name="_form" value="size_update_{{ $size->id }}">
-                                                        <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Lưu</button>
+                                                        <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm" aria-label="Lưu cỡ {{ $size->co }} của {{ $costume->ten }}">Lưu</button>
                                                     </form>
                                                 </td>
                                                 <td>
@@ -355,7 +424,7 @@
                                                     >
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm">Xóa</button>
+                                                        <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm" aria-label="Xóa cỡ {{ $size->co }} của {{ $costume->ten }}">Xóa</button>
                                                     </form>
                                                 </td>
                                             </tr>
@@ -423,7 +492,7 @@
                                                 >
                                                     @csrf
                                                     <input type="hidden" name="_form" value="size_create_{{ $costume->id }}">
-                                                    <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm">+ Thêm cỡ</button>
+                                                    <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm" aria-label="Thêm cỡ cho {{ $costume->ten }}">+ Thêm cỡ</button>
                                                 </form>
                                             </td>
                                         </tr>
