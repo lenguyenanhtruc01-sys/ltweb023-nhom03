@@ -1,84 +1,111 @@
-# Thuê trang phục
+# Thuê trang phục theo ngày
 
-Khung Laravel 12 và Blade cho đề LTW23, cho thuê trang phục theo ngày. Danh mục có dữ liệu mẫu cho áo dài, đồ kỷ yếu, vest và trang phục biểu diễn. Ô ảnh, kích cỡ và giá thuê theo ngày dùng để minh họa giao diện.
+Website cho thuê trang phục theo ngày (đề LTW23, nhóm 03), viết bằng Laravel 12 và Blade. Cửa hàng cho thuê áo dài, đồ kỷ yếu, vest và trang phục biểu diễn. Khách chọn mẫu, cỡ và khoảng ngày, đặt cọc giữ đồ, nhận đồ tại cửa hàng rồi trả đúng hạn. Cửa hàng quản lý số chiếc theo từng cỡ, lịch thuê, kiểm tra khi trả, phí trễ hạn và hư hỏng.
+
+Bản demo: https://tiemthuedoued.cv
 
 ## Chạy cục bộ
 
-Cần PHP 8.2 trở lên và Composer.
+Cần PHP 8.2 trở lên và Composer. Mặc định dùng SQLite.
 
 ```powershell
 composer setup
+New-Item -ItemType File database\database.sqlite
+php artisan migrate --seed
 php artisan serve
 ```
 
-Mở http://127.0.0.1:8000. Trang mẫu chạy trực tiếp bằng Blade và CSS tĩnh, không cần cơ sở dữ liệu hay bước build frontend.
+Mở http://127.0.0.1:8000. Seeder tạo danh mục, mẫu trang phục kèm ảnh, các cỡ và ba tài khoản thử, tất cả dùng mật khẩu `password`:
 
-## Điểm bắt đầu
+| Email | Vai trò |
+| --- | --- |
+| `admin@ltw23.test` | Quản trị viên |
+| `staff@ltw23.test` | Nhân viên cửa hàng |
+| `customer@ltw23.test` | Khách hàng |
 
-- `routes/web.php` khai báo danh mục, chi tiết theo slug và các trang xem trước cho lịch thuê, phiếu thuê, giao nhận và quản trị.
-- `config/costumes.php` chứa danh mục mẫu.
-- `resources/views/costumes/` chứa giao diện danh mục và chi tiết.
-- `resources/views/rentals/` chứa giao diện khung cho các vai trò trong đề bài.
-- `public/css/store.css` chứa CSS dùng chung.
+Trên máy chủ thật, hãy đổi mật khẩu các tài khoản này.
 
-## Khung dữ liệu LTW23
+Chạy test:
+
+```powershell
+composer test
+```
+
+Ứng dụng dùng múi giờ `Asia/Ho_Chi_Minh` và thông báo kiểm tra dữ liệu bằng tiếng Việt (`lang/vi`).
+
+## Vai trò và trang chính
+
+| Vai trò | Trang |
+| --- | --- |
+| Khách vãng lai | `/` danh mục, `/trang-phuc/{slug}` chi tiết mẫu kèm lịch kín, gợi ý cỡ và ưu đãi lớp, `/lich-thue` tìm đồ còn trống, `/gio-hang` giỏ thuê |
+| Khách hàng | `/phieu-thue` phiếu của tôi (hủy phiếu chờ cọc, đặt cọc payOS, xem phí trễ và phí hư hỏng), `/lich-thu-do` đặt lịch thử đồ |
+| Nhân viên | `/nhan-vien/giao-nhan`: xác nhận cọc, giao đồ, nhận trả và kiểm tra tình trạng, xác nhận lịch thử đồ, xem khoản cọc payOS cần đối soát |
+| Quản trị viên | `/quan-tri` thống kê, `/quan-tri/kho` danh mục, mẫu, ảnh, cỡ và số chiếc, cùng các trang của nhân viên |
+
+## Dữ liệu
 
 | Bảng | Nội dung |
 | --- | --- |
 | `danh_muc`, `mau_trang_phuc`, `anh_mau` | Nhóm trang phục, mẫu và ảnh của mẫu |
-| `co_trang_phuc` | Cỡ, số chiếc, giá thuê theo ngày và tiền cọc cho mỗi chiếc |
-| `phieu_thue` | Khách hàng, khoảng ngày thuê, cọc, trạng thái và giao đồ |
-| `chi_tiet_phieu` | Cỡ và số lượng của từng dòng, kèm giá và tiền cọc tại thời điểm thuê |
-| `kiem_tra_tra_do` | Nhân viên nhận trả, tình trạng, số ngày trễ và phí phát sinh |
-| `users` | Tài khoản khách hàng, nhân viên hoặc quản trị viên. Khách vãng lai xem danh mục mà không có tài khoản. |
+| `co_trang_phuc` | Cỡ, số chiếc thật, giá thuê theo ngày và tiền cọc mỗi chiếc |
+| `phieu_thue` | Khách hàng, khoảng ngày thuê, trạng thái, tiền cọc, thời điểm giao, trả, hủy |
+| `chi_tiet_phieu` | Cỡ và số lượng của từng dòng, kèm giá thuê và tiền cọc tại lúc đặt |
+| `kiem_tra_tra_do` | Nhân viên nhận trả, tình trạng, số chiếc, số ngày trễ, phí trễ và phí hư hỏng |
+| `lich_thu_do` | Lịch hẹn thử đồ tại cửa hàng |
+| `thanh_toan_coc` | Giao dịch đặt cọc qua payOS |
+| `users` | Tài khoản khách hàng, nhân viên hoặc quản trị viên |
 
-Quan hệ Eloquent nằm trong `app/Models/`. Khi cần tạo bảng, cấu hình kết nối trong `.env` rồi chạy `php artisan migrate`. Với SQLite mặc định, tạo trước tệp `database/database.sqlite`.
+Trạng thái phiếu: `cho_coc` → `da_coc` → `dang_thue` → `da_tra`, `tra_tre` hoặc `mat_hong`. Khách tự hủy được phiếu `cho_coc` (`da_huy`).
 
-Các trang danh mục công khai hiện dùng dữ liệu minh họa. API lịch kín và báo cáo quản trị đọc từ cơ sở dữ liệu Laravel đã chạy migration.
+## Quy tắc giữ đồ
 
-## API lịch kín
+- Hai khoảng ngày `[a, b]` và `[c, d]` chồng lấn khi `a <= d` và `c <= b`. Sau mỗi lượt thuê, cửa hàng chừa một ngày giặt, nên lượt thuê giữ chiếc từ ngày thuê đến ngày trả cộng một ngày.
+- Số chiếc đang giữ được cộng theo từng ngày. Không ngày nào được vượt `co_trang_phuc.so_chiec`. Hai phiếu rời nhau không bị cộng dồn.
+- Đồ quá hạn mà chưa trả vẫn bị giữ đến hôm nay. Phiếu trả muộn tính ngày giặt từ ngày trả thực tế. Phiếu trả sớm vẫn giữ đến hết hạn đã thuê.
+- Chiếc khai mất khi trả bị trừ khỏi số chiếc của cỡ. Quản trị không giảm được số chiếc xuống dưới số đã nhận đặt.
+- Đặt thuê chạy trong transaction: khóa các dòng `co_trang_phuc` bằng `SELECT ... FOR UPDATE`, đếm lại số chiếc đã giữ, đủ chỗ mới tạo phiếu, nếu không thì rollback toàn bộ. Nhiều khách cùng đặt một cỡ chỉ có một chiếc thì chỉ một phiếu được tạo.
+- Mỗi phiếu thuê tối đa 60 ngày, đặt trước tối đa 365 ngày.
+- Nhân viên chỉ giao đồ trong khoảng ngày thuê và khi cửa hàng thật sự còn đủ chiếc (lượt trước đã trả và giặt xong).
 
-`GET /api/trang-phuc/{slug}/lich-kin?thang=2026-05` dùng slug trong bảng `mau_trang_phuc`. API công khai trả JSON. Tháng sai hoặc thiếu trả 422, slug không tồn tại trả 404.
+## Phí khi trả đồ
 
-```json
-{
-  "mau_trang_phuc_id": 1,
-  "slug": "ao-dai-trang",
-  "thang": "2026-05",
-  "ngay_kin": ["2026-05-03"],
-  "theo_co": [
-    {"co_trang_phuc_id": 1, "co": "S", "ngay_kin": ["2026-05-03", "2026-05-04"]},
-    {"co_trang_phuc_id": 2, "co": "M", "ngay_kin": ["2026-05-03"]}
-  ]
-}
-```
+Máy chủ tính phí khi nhân viên ghi nhận trả (cấu hình trong `config/rentals.php`):
 
-- `ngay_kin` cấp mẫu gồm các ngày mà mọi cỡ đều hết chỗ. Sau khi chọn cỡ, dùng `theo_co[].ngay_kin` tương ứng.
-- Mỗi ngày là ngày bắt đầu được kiểm tra cho một lượt thuê một ngày. Lượt thuê và ngày giặt phải có cùng một cỡ còn đủ chỗ ở cả hai ngày. Ví dụ, nếu tất cả đồ cỡ S được thuê từ ngày 3 đến ngày 5 thì cỡ S kín cho lượt thuê một ngày bắt đầu từ ngày 2 đến ngày 6.
-- Số chiếc được cộng theo từng ngày và từng cỡ. Ngày giặt có thể rơi vào tháng liền kề. Mẫu không có cỡ hoặc chỉ có cỡ với tồn kho bằng 0 sẽ kín cả tháng.
-- Luồng đặt thuê có thể dùng chung `PhieuThue::query()->overlappingRental($start, $end)` với hai ngày thuê kiểu `CarbonImmutable`. Phạm vi này lọc phiếu giữ lịch theo khoảng `[từ ngày, đến ngày + 1]`. Đặt nhiều ngày hoặc nhiều chiếc vẫn cần kiểm tra tồn theo số lượng và toàn bộ khoảng thuê khi tạo phiếu.
+- Phí trễ mỗi ngày mỗi chiếc bằng giá thuê một ngày của chiếc đó.
+- Phí hư hỏng theo tỷ lệ tiền cọc: hỏng nhẹ 30%, hỏng nặng 70%, mất 100%.
+- Tổng phí trừ vào tiền cọc. Phần dư hoàn lại khách, phần thiếu thu thêm. Số ngày trễ và từng khoản phí được lưu trong `kiem_tra_tra_do`.
 
-## Giao diện vận hành
+## Ưu đãi thuê theo lớp
 
-- `/quan-tri` hiển thị doanh thu từng ngày trong tháng hoặc từng tháng trong năm, top 5 mẫu theo số chiếc thuê và tỷ lệ phiếu hoàn tất bị trả trễ. Doanh thu ở đây là tiền thuê theo số ngày đã đặt (tính cả hai đầu), số chiếc và đơn giá lưu trên phiếu. Báo cáo ghi nhận vào ngày kiểm tra trả cuối cùng, dùng ngày cập nhật phiếu nếu chưa có bản ghi kiểm tra. Tiền cọc và phí phát sinh nằm ngoài chỉ số doanh thu tiền thuê.
-- `/quan-tri/kho` hiển thị danh mục, mẫu và tồn kho theo cỡ. Duy có thể nối thao tác quản lý vào phần `inventory-table`.
-- `/nhan-vien/giao-nhan` dùng chung bố cục vận hành và hiển thị phiếu chờ cọc, cần giao, đến hạn trả hoặc quá hạn, cùng lịch thử đồ theo ngày.
-- Quyền truy cập dùng tài khoản Laravel hiện tại. Vai trò `quan_tri` xem được thống kê, kho và giao nhận. Vai trò `nhan_vien` xem được giao nhận. Các trang cần phiên đăng nhập từ phần xác thực của nhóm.
+Tổng số bộ trong một phiếu từ 10 được giảm 10% tiền thuê, từ 20 giảm 15%, từ 35 giảm 20%. Tiền cọc không giảm. Giá sau giảm được lưu vào từng dòng phiếu, nên phí trễ và thống kê doanh thu dùng giá này.
 
-## API xác thực và đặt thuê
+## API
 
-- `POST /api/dang-ky` tạo tài khoản khách hàng.
-- `POST /api/dang-nhap` đăng nhập bằng email và mật khẩu.
-- `GET /api/me` trả vai trò tài khoản đang đăng nhập.
-- `GET /api/tim-trang-trong?tu_ngay=2026-12-20&den_ngay=2026-12-21&co=M` tìm cỡ còn trống.
-- `POST /api/dat-thue` đặt nhiều mẫu trong một transaction.
+Các API trả JSON. API dùng chung phiên đăng nhập với website. Request có cookie đăng nhập và thay đổi dữ liệu (POST) phải gửi token CSRF qua header `X-XSRF-TOKEN`, lấy từ cookie `XSRF-TOKEN` mà máy chủ trả về ở lần gọi trước.
 
-Luồng đặt thuê khóa các dòng `co_trang_phuc` bằng `SELECT ... FOR UPDATE`, kiểm tra lại tồn kho trong khoảng ngày và rollback toàn bộ nếu vượt số lượng.
+| Phương thức | Đường dẫn | Mô tả |
+| --- | --- | --- |
+| POST | `/api/dang-ky`, `/api/dang-nhap`, `/api/dang-xuat` | Đăng ký, đăng nhập, đăng xuất |
+| GET | `/api/tai-khoan` | Tài khoản đang đăng nhập |
+| GET | `/api/tim-trang-trong?tu_ngay=2026-12-20&den_ngay=2026-12-21&so_luong=2&co=M&danh_muc=ao-dai` | Các cỡ còn đủ số chiếc trong khoảng ngày (tối đa 60 ngày) |
+| GET | `/api/trang-phuc/{slug}/lich-kin?thang=2026-12` | Ngày đã kín của mẫu và của từng cỡ |
+| POST | `/api/dat-thue` | Khách hàng đặt nhiều mẫu, cỡ trong một phiếu |
+| GET | `/api/goi-y-co?chieu_cao=160&can_nang=50&mau_slug=...` | Gợi ý cỡ theo số đo |
+| GET | `/api/uu-dai-lop?so_luong=20&gia_thue_ngay=100000&so_ngay=2` | Báo giá ưu đãi thuê theo lớp |
+| POST | `/api/payos/webhook` | payOS báo kết quả chuyển khoản (xác minh bằng chữ ký) |
+
+Lịch kín: `ngay_kin` của mẫu gồm các ngày mà mọi cỡ đều hết chỗ. Sau khi chọn cỡ, dùng `theo_co[].ngay_kin`. Một ngày bị kín khi cỡ đó không còn chỗ cho cả ngày thuê lẫn ngày giặt sau nó. Trình duyệt tô lịch từ API này, và máy chủ vẫn kiểm tra lại khi đặt.
 
 ## Đặt cọc qua QR payOS
 
-1. Chạy `php artisan migrate` để tạo bảng giao dịch. Điền `PAYOS_CLIENT_ID`, `PAYOS_API_KEY` và `PAYOS_CHECKSUM_KEY` của kênh thanh toán vào `.env`. Nếu ứng dụng đang lưu cache cấu hình, chạy `php artisan config:clear`.
-2. Đặt `APP_URL` thành URL HTTPS của ứng dụng và cấu hình webhook trên my.payos.vn tại đường dẫn `/api/payos/webhook`. Khi chạy local, URL HTTPS công khai của tunnel phải trỏ đến cổng Laravel đang chạy.
-3. Đăng nhập trên website, đặt thuê rồi mở **Phiếu thuê → Đặt cọc qua QR**. Trang đặt cọc hiển thị QR do payOS cấp và tự cập nhật khi webhook xác nhận số tiền. Mã có hiệu lực trong 15 phút.
+1. Điền `PAYOS_CLIENT_ID`, `PAYOS_API_KEY` và `PAYOS_CHECKSUM_KEY` của kênh thanh toán vào `.env`. Nếu đang cache cấu hình, chạy `php artisan config:clear`.
+2. Đặt `APP_URL` thành URL HTTPS của ứng dụng và khai báo webhook `/api/payos/webhook` trên my.payos.vn.
+3. Khách đặt thuê từ giỏ thì được chuyển thẳng đến mã QR. Có thể mở lại từ **Phiếu thuê → Đặt cọc qua QR payOS**. Mã có hiệu lực 15 phút. Trang tự cập nhật khi payOS xác nhận.
 
-Khi cấu hình đủ ba khóa, payOS thay thế VNPay sandbox và QR giả lập cho các lần đặt cọc mới. Các kết quả VNPay đã phát sinh vẫn được xử lý. Nhân viên xem giao dịch cần đối soát tại **Giao nhận**, bao gồm khoản chuyển sai số tiền hoặc đến sau khi phiếu đã hủy. Tài liệu tích hợp tại [payOS API](https://payos.vn/docs/api/).
+Khoản chuyển sai số tiền, đến sau khi phiếu đã hủy, hoặc chuyển lần hai vào cùng một mã sẽ được đưa vào mục **Tiền cọc payOS cần đối soát** ở trang Giao nhận. Khi chưa cấu hình payOS, khách đặt cọc tại cửa hàng và nhân viên xác nhận cọc trên trang Giao nhận. Tài liệu: [payOS API](https://payos.vn/docs/api/).
+
+## Triển khai bản demo
+
+Bản demo chạy trên một VPS Ubuntu với Nginx, PHP 8.3-FPM và MariaDB. Cập nhật bằng `deploy.sh` trên máy chủ: kéo nhánh `main`, cài gói Composer, chạy migration và tối ưu cache. Cấu hình `.env` và các khóa payOS chỉ nằm trên máy chủ.
+
+Với MySQL hoặc MariaDB cũ (ví dụ bản XAMPP), hãy chạy đủ migration. Migration `2026_12_13_000003` bỏ việc tự cập nhật cột thời gian, vốn làm ghi đè hạn mã payOS và giờ nhận trả.
