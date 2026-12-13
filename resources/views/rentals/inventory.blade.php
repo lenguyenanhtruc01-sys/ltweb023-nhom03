@@ -1,26 +1,55 @@
 @extends('layouts.operations')
 
+@section('eyebrow', 'Quản lý kho trang phục')
 @section('title', 'Danh mục và kho')
 @section('description', 'Quản lý danh mục, mẫu trang phục, ảnh mẫu, số lượng, giá thuê và tiền cọc theo từng cỡ.')
 
+@section('heading-actions')
+    <a class="ops-btn ops-btn--primary" href="#costume-create-title">+ Thêm mẫu trang phục mới</a>
+@endsection
+
 @section('content')
-    <div style="display: grid; gap: 1.25rem;">
+    <nav class="ops-summary-strip" aria-label="Tổng quan nhanh kho trang phục">
+        <a class="ops-summary-card" href="#category-title">
+            <span class="ops-summary-card__label">Danh mục</span>
+            <span class="ops-summary-card__value">{{ $categories->count() }}</span>
+        </a>
+        <a class="ops-summary-card" href="#costumes-manage-title">
+            <span class="ops-summary-card__label">Mẫu trang phục</span>
+            <span class="ops-summary-card__value">{{ $costumes->count() }}</span>
+        </a>
+        <a class="ops-summary-card" href="#stock-title">
+            <span class="ops-summary-card__label">Tổng cỡ tồn kho</span>
+            <span class="ops-summary-card__value">{{ $sizes->total() }}</span>
+        </a>
+    </nav>
+
+    <div class="ops-stack">
         <section class="panel" aria-labelledby="category-title">
-            <h2 id="category-title">Quản lý danh mục</h2>
-            <form method="post" action="{{ route('admin.categories.store') }}" class="filters" style="margin-top: 0.75rem;">
+            <div class="panel__head">
+                <div class="panel__head-text">
+                    <h2 id="category-title">Quản lý danh mục</h2>
+                    <p class="panel__sub">Tạo mới, đổi tên hoặc điều chỉnh slug cho các nhóm trang phục.</p>
+                </div>
+                <span class="ops-count-pill">{{ $categories->count() }} danh mục</span>
+            </div>
+
+            <form method="post" action="{{ route('admin.categories.store') }}" class="ops-form-grid">
                 @csrf
-                <label>
-                    Tên danh mục
-                    <input type="text" name="ten" placeholder="VD: Áo dài, Đồ kỷ yếu" required>
+                <label class="ops-field" for="cat-new-ten">
+                    <span>Tên danh mục</span>
+                    <input id="cat-new-ten" class="ops-input" type="text" name="ten" placeholder="VD: Áo dài, Đồ kỷ yếu" required>
                 </label>
-                <label>
-                    Slug (tùy chọn)
-                    <input type="text" name="slug" placeholder="ao-dai">
+                <label class="ops-field" for="cat-new-slug">
+                    <span>Slug (tùy chọn)</span>
+                    <input id="cat-new-slug" class="ops-input" type="text" name="slug" placeholder="ao-dai">
                 </label>
-                <button type="submit">Thêm danh mục</button>
+                <div class="ops-form-actions">
+                    <button type="submit" class="ops-btn ops-btn--primary">Thêm danh mục</button>
+                </div>
             </form>
 
-            <div class="table-wrap">
+            <div class="table-wrap" role="region" aria-labelledby="category-title" tabindex="0">
                 <table>
                     <thead>
                         <tr>
@@ -34,26 +63,56 @@
                         @forelse ($categories as $category)
                             <tr>
                                 <td>
-                                    <form method="post" action="{{ route('admin.categories.update', $category) }}" class="filters">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="text" name="ten" value="{{ $category->ten }}" aria-label="Tên danh mục" required>
-                                        <input type="text" name="slug" value="{{ $category->slug }}" aria-label="Slug danh mục">
-                                        <button type="submit">Lưu</button>
-                                    </form>
+                                    <input
+                                        class="ops-table-input"
+                                        type="text"
+                                        name="ten"
+                                        value="{{ $category->ten }}"
+                                        form="cat-update-{{ $category->id }}"
+                                        aria-label="Tên danh mục {{ $category->ten }}"
+                                        required
+                                    >
                                 </td>
-                                <td>{{ $category->slug }}</td>
-                                <td class="number">{{ $category->mau_trang_phuc_count }}</td>
                                 <td>
-                                    <form method="post" action="{{ route('admin.categories.destroy', $category) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" style="padding: 0.35rem 0.65rem; border: 1px solid #aabdb1; border-radius: 0.4rem; background: #fff; cursor: pointer;">Xóa</button>
-                                    </form>
+                                    <input
+                                        class="ops-table-input ops-table-input--mono"
+                                        type="text"
+                                        name="slug"
+                                        value="{{ $category->slug }}"
+                                        form="cat-update-{{ $category->id }}"
+                                        aria-label="Slug danh mục {{ $category->ten }}"
+                                    >
+                                </td>
+                                <td class="number">
+                                    <span class="ops-count-pill">{{ $category->mau_trang_phuc_count }}</span>
+                                </td>
+                                <td>
+                                    <div class="ops-cell-actions">
+                                        <form
+                                            id="cat-update-{{ $category->id }}"
+                                            method="post"
+                                            action="{{ route('admin.categories.update', $category) }}"
+                                            class="ops-inline-form"
+                                        >
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Lưu</button>
+                                        </form>
+                                        <form
+                                            method="post"
+                                            action="{{ route('admin.categories.destroy', $category) }}"
+                                            class="ops-inline-form"
+                                            onsubmit="return confirm('Xóa danh mục này? Thao tác không thể hoàn tác.');"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm">Xóa</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4">Chưa có danh mục nào.</td></tr>
+                            <tr class="ops-empty-row"><td colspan="4">Chưa có danh mục nào.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -61,164 +120,323 @@
         </section>
 
         <section class="panel" aria-labelledby="costume-create-title">
-            <h2 id="costume-create-title">Thêm mẫu trang phục mới</h2>
-            <form method="post" action="{{ route('admin.costumes.store') }}" enctype="multipart/form-data" style="display: grid; gap: 0.75rem; margin-top: 0.75rem;">
-                @csrf
-                <div class="filters">
-                    <label>
-                        Danh mục
-                        <select name="danh_muc_id" required>
-                            <option value="">-- Chọn danh mục --</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->ten }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label>
-                        Tên mẫu trang phục
-                        <input type="text" name="ten" placeholder="VD: Áo dài trắng lụa" required>
-                    </label>
-                    <label>
-                        Slug (tùy chọn)
-                        <input type="text" name="slug" placeholder="ao-dai-trang-lua">
-                    </label>
-                    <label>
-                        Ảnh mẫu (chọn nhiều ảnh)
-                        <input type="file" name="anh[]" accept="image/*" multiple>
-                    </label>
+            <div class="panel__head">
+                <div class="panel__head-text">
+                    <h2 id="costume-create-title">Thêm mẫu trang phục mới</h2>
+                    <p class="panel__sub">Nhập thông tin cơ bản và tải ảnh mẫu trước khi thêm các cỡ tồn kho bên dưới.</p>
                 </div>
-                <label style="display: grid; gap: 0.2rem; font-size: 0.85rem; color: var(--muted);">
-                    Mô tả
-                    <textarea name="mo_ta" rows="2" style="padding: 0.45rem 0.65rem; border: 1px solid #aabdb1; border-radius: 0.4rem; font: inherit;" placeholder="Chất liệu, phụ kiện đi kèm..."></textarea>
+            </div>
+
+            <form method="post" action="{{ route('admin.costumes.store') }}" enctype="multipart/form-data" class="ops-form-grid ops-form-grid--wide">
+                @csrf
+                <label class="ops-field" for="costume-new-category">
+                    <span>Danh mục</span>
+                    <select id="costume-new-category" class="ops-select" name="danh_muc_id" required>
+                        <option value="">-- Chọn danh mục --</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->ten }}</option>
+                        @endforeach
+                    </select>
                 </label>
-                <div>
-                    <button type="submit" style="min-height: 2.65rem; padding: 0.4rem 1rem; color: #fff; background: var(--green); border: 1px solid var(--green); border-radius: 0.4rem; font: inherit; cursor: pointer;">Thêm mẫu trang phục</button>
+                <label class="ops-field" for="costume-new-name">
+                    <span>Tên mẫu trang phục</span>
+                    <input id="costume-new-name" class="ops-input" type="text" name="ten" placeholder="VD: Áo dài trắng lụa" required>
+                </label>
+                <label class="ops-field" for="costume-new-slug">
+                    <span>Slug (tùy chọn)</span>
+                    <input id="costume-new-slug" class="ops-input" type="text" name="slug" placeholder="ao-dai-trang-lua">
+                </label>
+                <label class="ops-field" for="costume-new-images">
+                    <span>Ảnh mẫu (chọn nhiều ảnh)</span>
+                    <input id="costume-new-images" class="ops-input" type="file" name="anh[]" accept="image/*" multiple>
+                </label>
+                <label class="ops-field ops-form-span-full" for="costume-new-desc">
+                    <span>Mô tả</span>
+                    <textarea id="costume-new-desc" class="ops-textarea" name="mo_ta" rows="2" placeholder="Chất liệu, phụ kiện đi kèm..."></textarea>
+                </label>
+                <div class="ops-form-actions ops-form-span-full">
+                    <button type="submit" class="ops-btn ops-btn--primary">Thêm mẫu trang phục</button>
                 </div>
             </form>
         </section>
 
         <section class="panel" aria-labelledby="costumes-manage-title">
-            <h2 id="costumes-manage-title">Danh sách mẫu trang phục, cỡ &amp; ảnh</h2>
-            @forelse ($costumes as $costume)
-                <article style="margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--canvas);">
-                    <form method="post" action="{{ route('admin.costumes.update', $costume) }}" style="display: grid; gap: 0.6rem;">
-                        @csrf
-                        @method('PUT')
-                        <div class="filters">
-                            <label>
-                                Danh mục
-                                <select name="danh_muc_id" required>
-                                    @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}" @selected($category->id === $costume->danh_muc_id)>{{ $category->ten }}</option>
-                                    @endforeach
-                                </select>
-                            </label>
-                            <label>
-                                Tên mẫu
-                                <input type="text" name="ten" value="{{ $costume->ten }}" required>
-                            </label>
-                            <label>
-                                Slug
-                                <input type="text" name="slug" value="{{ $costume->slug }}" required>
-                            </label>
-                            <label style="min-width: 16rem; flex: 1;">
-                                Mô tả
-                                <input type="text" name="mo_ta" value="{{ $costume->mo_ta }}">
-                            </label>
-                            <button type="submit">Cập nhật mẫu</button>
-                        </div>
-                    </form>
+            <div class="panel__head">
+                <div class="panel__head-text">
+                    <h2 id="costumes-manage-title">Danh sách mẫu trang phục, cỡ &amp; ảnh</h2>
+                    <p class="panel__sub">Chỉnh sửa thông tin mẫu, quản lý thư viện ảnh và cập nhật số lượng, giá thuê, tiền cọc theo từng cỡ.</p>
+                </div>
+                <span class="ops-count-pill">{{ $costumes->count() }} mẫu</span>
+            </div>
 
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 0.75rem;">
-                        <form method="post" action="{{ route('admin.images.store', $costume) }}" enctype="multipart/form-data" class="filters">
-                            @csrf
-                            <label>
-                                Thêm ảnh mẫu
-                                <input type="file" name="anh[]" accept="image/*" multiple required>
-                            </label>
-                            <label>
-                                Mô tả ảnh
-                                <input type="text" name="mo_ta_anh" placeholder="Mặt trước / phụ kiện">
-                            </label>
-                            <button type="submit">Tải ảnh lên</button>
-                        </form>
-
-                        <form method="post" action="{{ route('admin.costumes.destroy', $costume) }}" style="margin-left: auto;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" style="min-height: 2.5rem; padding: 0.35rem 0.8rem; border: 1px solid #b55; border-radius: 0.4rem; background: #fff; color: #922; cursor: pointer;">Xóa mẫu</button>
-                        </form>
-                    </div>
-
-                    @if ($costume->anh->isNotEmpty())
-                        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem;">
-                            @foreach ($costume->anh as $image)
-                                <div style="display: grid; gap: 0.35rem; padding: 0.4rem; background: #fff; border: 1px solid var(--line); border-radius: 0.4rem; width: 7.5rem;">
-                                    <img src="{{ str_starts_with($image->duong_dan, 'http') ? $image->duong_dan : (str_starts_with($image->duong_dan, 'images/') ? asset($image->duong_dan) : asset('storage/' . $image->duong_dan)) }}" alt="{{ $image->mo_ta_anh ?? $costume->ten }}" style="width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 0.25rem;">
-                                    <form method="post" action="{{ route('admin.images.destroy', $image) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" style="width: 100%; padding: 0.2rem; border: 1px solid #aabdb1; border-radius: 0.25rem; background: #fff; font-size: 0.8rem; cursor: pointer;">Xóa ảnh</button>
-                                    </form>
+            @if ($costumes->isNotEmpty())
+                <div class="ops-costume-list">
+                    @foreach ($costumes as $costume)
+                        <article class="ops-costume-card">
+                            <header class="ops-costume-card__header">
+                                <div class="ops-costume-card__title-group">
+                                    <h3>{{ $costume->ten }}</h3>
+                                    <div class="ops-costume-card__badges">
+                                        @if ($costume->danhMuc)
+                                            <span class="ops-status ops-status--neutral">{{ $costume->danhMuc->ten }}</span>
+                                        @endif
+                                        <span class="ops-count-pill">{{ $costume->cacCo->count() }} cỡ</span>
+                                        <span class="ops-count-pill">{{ $costume->anh->count() }} ảnh</span>
+                                    </div>
                                 </div>
-                            @endforeach
-                        </div>
-                    @endif
+                                <form
+                                    method="post"
+                                    action="{{ route('admin.costumes.destroy', $costume) }}"
+                                    class="ops-inline-form"
+                                    onsubmit="return confirm('Xóa mẫu trang phục này cùng toàn bộ ảnh và cỡ? Thao tác không thể hoàn tác.');"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm">Xóa mẫu</button>
+                                </form>
+                            </header>
 
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Cỡ</th>
-                                    <th scope="col">Số chiếc</th>
-                                    <th scope="col">Giá thuê/ngày</th>
-                                    <th scope="col">Tiền cọc/chiếc</th>
-                                    <th scope="col">Lưu</th>
-                                    <th scope="col">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($costume->cacCo as $size)
-                                    <tr>
-                                        <form method="post" action="{{ route('admin.sizes.update', $size) }}">
-                                            @csrf
-                                            @method('PUT')
-                                            <td><input type="text" name="co" value="{{ $size->co }}" aria-label="Cỡ" style="width: 4.5rem;" required></td>
-                                            <td><input type="number" name="so_chiec" value="{{ $size->so_chiec }}" min="0" aria-label="Số chiếc" style="width: 5.5rem;" required></td>
-                                            <td><input type="number" name="gia_thue_ngay" value="{{ $size->gia_thue_ngay }}" min="0" step="1" aria-label="Giá thuê/ngày" style="width: 7.5rem;" required></td>
-                                            <td><input type="number" name="tien_coc" value="{{ $size->tien_coc }}" min="0" step="1" aria-label="Tiền cọc" style="width: 7.5rem;" required></td>
-                                            <td><button type="submit" style="padding: 0.3rem 0.6rem; background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 0.35rem; cursor: pointer;">Lưu</button></td>
-                                        </form>
-                                        <td>
-                                            <form method="post" action="{{ route('admin.sizes.destroy', $size) }}">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" style="padding: 0.3rem 0.6rem; background: #fff; border: 1px solid #aabdb1; border-radius: 0.35rem; cursor: pointer;">Xóa</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                                <tr>
-                                    <form method="post" action="{{ route('admin.sizes.store', $costume) }}">
-                                        @csrf
-                                        <td><input type="text" name="co" placeholder="VD: M" aria-label="Cỡ" style="width: 4.5rem;" required></td>
-                                        <td><input type="number" name="so_chiec" placeholder="10" min="0" aria-label="Số chiếc" style="width: 5.5rem;" required></td>
-                                        <td><input type="number" name="gia_thue_ngay" placeholder="150000" min="0" step="1" aria-label="Giá thuê/ngày" style="width: 7.5rem;" required></td>
-                                        <td><input type="number" name="tien_coc" placeholder="200000" min="0" step="1" aria-label="Tiền cọc" style="width: 7.5rem;" required></td>
-                                        <td colspan="2"><button type="submit" style="padding: 0.3rem 0.7rem; background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 0.35rem; cursor: pointer;">+ Thêm cỡ</button></td>
-                                    </form>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </article>
-            @empty
-                <p class="empty">Chưa có mẫu trang phục nào trong kho.</p>
-            @endforelse
+                            <form method="post" action="{{ route('admin.costumes.update', $costume) }}" class="ops-form-grid">
+                                @csrf
+                                @method('PUT')
+                                <label class="ops-field" for="costume-{{ $costume->id }}-cat">
+                                    <span>Danh mục</span>
+                                    <select id="costume-{{ $costume->id }}-cat" class="ops-select" name="danh_muc_id" required>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category->id }}" @selected($category->id === $costume->danh_muc_id)>{{ $category->ten }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label class="ops-field" for="costume-{{ $costume->id }}-name">
+                                    <span>Tên mẫu</span>
+                                    <input id="costume-{{ $costume->id }}-name" class="ops-input" type="text" name="ten" value="{{ $costume->ten }}" required>
+                                </label>
+                                <label class="ops-field" for="costume-{{ $costume->id }}-slug">
+                                    <span>Slug</span>
+                                    <input id="costume-{{ $costume->id }}-slug" class="ops-input ops-table-input--mono" type="text" name="slug" value="{{ $costume->slug }}" required>
+                                </label>
+                                <label class="ops-field ops-form-span-full" for="costume-{{ $costume->id }}-desc">
+                                    <span>Mô tả</span>
+                                    <input id="costume-{{ $costume->id }}-desc" class="ops-input" type="text" name="mo_ta" value="{{ $costume->mo_ta }}">
+                                </label>
+                                <div class="ops-form-actions ops-form-span-full">
+                                    <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Cập nhật mẫu</button>
+                                </div>
+                            </form>
+
+                            <div class="ops-media-section">
+                                <span class="ops-media-section__title">Ảnh mẫu trang phục</span>
+                                <form method="post" action="{{ route('admin.images.store', $costume) }}" enctype="multipart/form-data" class="ops-form-grid">
+                                    @csrf
+                                    <label class="ops-field" for="costume-{{ $costume->id }}-files">
+                                        <span>Thêm ảnh mẫu</span>
+                                        <input id="costume-{{ $costume->id }}-files" class="ops-input" type="file" name="anh[]" accept="image/*" multiple required>
+                                    </label>
+                                    <label class="ops-field" for="costume-{{ $costume->id }}-caption">
+                                        <span>Mô tả ảnh</span>
+                                        <input id="costume-{{ $costume->id }}-caption" class="ops-input" type="text" name="mo_ta_anh" placeholder="Mặt trước / phụ kiện">
+                                    </label>
+                                    <div class="ops-form-actions">
+                                        <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm">Tải ảnh lên</button>
+                                    </div>
+                                </form>
+
+                                @if ($costume->anh->isNotEmpty())
+                                    <div class="ops-gallery">
+                                        @foreach ($costume->anh as $image)
+                                            <div class="ops-gallery__item">
+                                                <img
+                                                    class="ops-gallery__img"
+                                                    src="{{ str_starts_with($image->duong_dan, 'http') ? $image->duong_dan : (str_starts_with($image->duong_dan, 'images/') ? asset($image->duong_dan) : asset('storage/' . $image->duong_dan)) }}"
+                                                    alt="{{ $image->mo_ta_anh ?? $costume->ten }}"
+                                                    loading="lazy"
+                                                >
+                                                <form
+                                                    method="post"
+                                                    action="{{ route('admin.images.destroy', $image) }}"
+                                                    onsubmit="return confirm('Xóa ảnh mẫu này?');"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm ops-btn--full">Xóa ảnh</button>
+                                                </form>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="table-wrap" role="region" aria-label="Bảng cỡ của {{ $costume->ten }}" tabindex="0">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Cỡ</th>
+                                            <th scope="col">Số chiếc</th>
+                                            <th scope="col">Giá thuê/ngày</th>
+                                            <th scope="col">Tiền cọc/chiếc</th>
+                                            <th scope="col">Lưu</th>
+                                            <th scope="col">Xóa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($costume->cacCo as $size)
+                                            <tr>
+                                                <td>
+                                                    <input
+                                                        class="ops-table-input ops-table-input--xs"
+                                                        type="text"
+                                                        name="co"
+                                                        value="{{ $size->co }}"
+                                                        form="size-update-{{ $size->id }}"
+                                                        aria-label="Cỡ {{ $size->co }} của {{ $costume->ten }}"
+                                                        required
+                                                    >
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        class="ops-table-input ops-table-input--sm number"
+                                                        type="number"
+                                                        name="so_chiec"
+                                                        value="{{ $size->so_chiec }}"
+                                                        min="0"
+                                                        form="size-update-{{ $size->id }}"
+                                                        aria-label="Số chiếc cỡ {{ $size->co }} của {{ $costume->ten }}"
+                                                        required
+                                                    >
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        class="ops-table-input ops-table-input--md number"
+                                                        type="number"
+                                                        name="gia_thue_ngay"
+                                                        value="{{ $size->gia_thue_ngay }}"
+                                                        min="0"
+                                                        step="1"
+                                                        form="size-update-{{ $size->id }}"
+                                                        aria-label="Giá thuê/ngày cỡ {{ $size->co }} của {{ $costume->ten }}"
+                                                        required
+                                                    >
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        class="ops-table-input ops-table-input--md number"
+                                                        type="number"
+                                                        name="tien_coc"
+                                                        value="{{ $size->tien_coc }}"
+                                                        min="0"
+                                                        step="1"
+                                                        form="size-update-{{ $size->id }}"
+                                                        aria-label="Tiền cọc cỡ {{ $size->co }} của {{ $costume->ten }}"
+                                                        required
+                                                    >
+                                                </td>
+                                                <td>
+                                                    <form
+                                                        id="size-update-{{ $size->id }}"
+                                                        method="post"
+                                                        action="{{ route('admin.sizes.update', $size) }}"
+                                                        class="ops-inline-form"
+                                                    >
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <button type="submit" class="ops-btn ops-btn--primary ops-btn--sm">Lưu</button>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    <form
+                                                        method="post"
+                                                        action="{{ route('admin.sizes.destroy', $size) }}"
+                                                        class="ops-inline-form"
+                                                        onsubmit="return confirm('Xóa cỡ trang phục này? Thao tác không thể hoàn tác.');"
+                                                    >
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="ops-btn ops-btn--danger ops-btn--sm">Xóa</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        <tr class="ops-add-row">
+                                            <td>
+                                                <input
+                                                    class="ops-table-input ops-table-input--xs"
+                                                    type="text"
+                                                    name="co"
+                                                    placeholder="VD: M"
+                                                    form="size-create-{{ $costume->id }}"
+                                                    aria-label="Cỡ mới cho {{ $costume->ten }}"
+                                                    required
+                                                >
+                                            </td>
+                                            <td>
+                                                <input
+                                                    class="ops-table-input ops-table-input--sm number"
+                                                    type="number"
+                                                    name="so_chiec"
+                                                    placeholder="10"
+                                                    min="0"
+                                                    form="size-create-{{ $costume->id }}"
+                                                    aria-label="Số chiếc cỡ mới cho {{ $costume->ten }}"
+                                                    required
+                                                >
+                                            </td>
+                                            <td>
+                                                <input
+                                                    class="ops-table-input ops-table-input--md number"
+                                                    type="number"
+                                                    name="gia_thue_ngay"
+                                                    placeholder="150000"
+                                                    min="0"
+                                                    step="1"
+                                                    form="size-create-{{ $costume->id }}"
+                                                    aria-label="Giá thuê/ngày cỡ mới cho {{ $costume->ten }}"
+                                                    required
+                                                >
+                                            </td>
+                                            <td>
+                                                <input
+                                                    class="ops-table-input ops-table-input--md number"
+                                                    type="number"
+                                                    name="tien_coc"
+                                                    placeholder="200000"
+                                                    min="0"
+                                                    step="1"
+                                                    form="size-create-{{ $costume->id }}"
+                                                    aria-label="Tiền cọc cỡ mới cho {{ $costume->ten }}"
+                                                    required
+                                                >
+                                            </td>
+                                            <td colspan="2">
+                                                <form
+                                                    id="size-create-{{ $costume->id }}"
+                                                    method="post"
+                                                    action="{{ route('admin.sizes.store', $costume) }}"
+                                                    class="ops-inline-form"
+                                                >
+                                                    @csrf
+                                                    <button type="submit" class="ops-btn ops-btn--secondary ops-btn--sm">+ Thêm cỡ</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <p class="ops-empty">Chưa có mẫu trang phục nào trong kho.</p>
+            @endif
         </section>
 
         <section class="panel" aria-labelledby="stock-title">
-            <h2 id="stock-title">Tồn kho theo cỡ</h2>
+            <div class="panel__head">
+                <div class="panel__head-text">
+                    <h2 id="stock-title">Tồn kho theo cỡ</h2>
+                    <p class="panel__sub">Tổng hợp toàn bộ cỡ trang phục hiện có và mức giá áp dụng.</p>
+                </div>
+                <span class="ops-count-pill">{{ $sizes->total() }} cỡ</span>
+            </div>
             @section('inventory-table')
             <div class="table-wrap" role="region" aria-labelledby="stock-title" tabindex="0">
                 <table>
@@ -236,26 +454,37 @@
                         @forelse ($sizes as $size)
                             <tr>
                                 <td>{{ $size->mauTrangPhuc->danhMuc->ten }}</td>
-                                <td>{{ $size->mauTrangPhuc->ten }}</td>
-                                <td>{{ $size->co }}</td>
-                                <td class="number">{{ $size->so_chiec }}</td>
+                                <td class="ops-cell-wrap">{{ $size->mauTrangPhuc->ten }}</td>
+                                <td><span class="ops-size-badge">{{ $size->co }}</span></td>
+                                <td class="number">
+                                    <span class="ops-stock-cell">
+                                        @if ($size->so_chiec <= 0)
+                                            <span class="ops-status ops-status--error">Hết hàng</span>
+                                        @endif
+                                        <strong>{{ $size->so_chiec }}</strong>
+                                    </span>
+                                </td>
                                 <td class="number">{{ number_format($size->gia_thue_ngay, 0, ',', '.') }} ₫</td>
                                 <td class="number">{{ number_format($size->tien_coc, 0, ',', '.') }} ₫</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6">Chưa có cỡ trang phục ở trang này.</td></tr>
+                            <tr class="ops-empty-row"><td colspan="6">Chưa có cỡ trang phục ở trang này.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
             @if ($sizes->hasPages())
-                <nav class="pagination" aria-label="Trang tồn kho">
+                <nav class="ops-pagination" aria-label="Trang tồn kho">
                     @if ($sizes->previousPageUrl())
-                        <a rel="prev" href="{{ $sizes->previousPageUrl() }}">Trang trước</a>
+                        <a class="ops-btn ops-btn--secondary ops-btn--sm" rel="prev" href="{{ $sizes->previousPageUrl() }}">Trang trước</a>
+                    @else
+                        <span class="ops-pagination__spacer" aria-hidden="true"></span>
                     @endif
-                    <span>Trang {{ $sizes->currentPage() }} / {{ $sizes->lastPage() }}</span>
+                    <span class="ops-pagination__info">Trang {{ $sizes->currentPage() }} / {{ $sizes->lastPage() }}</span>
                     @if ($sizes->nextPageUrl())
-                        <a rel="next" href="{{ $sizes->nextPageUrl() }}">Trang sau</a>
+                        <a class="ops-btn ops-btn--secondary ops-btn--sm" rel="next" href="{{ $sizes->nextPageUrl() }}">Trang sau</a>
+                    @else
+                        <span class="ops-pagination__spacer" aria-hidden="true"></span>
                     @endif
                 </nav>
             @endif

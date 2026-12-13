@@ -71,47 +71,53 @@
 </section>
 
 
-    <form id="bo-suu-tap" method="get" action="{{ route('costumes.index') }}" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; padding: 1rem; margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem;">
-        <label style="display: grid; gap: 0.25rem; font-size: 0.875rem; flex: 1; min-width: 12rem;">
+    <form id="bo-suu-tap" method="get" action="{{ route('costumes.index') }}" class="catalog-filter">
+        <label class="catalog-filter__field catalog-filter__field--query">
             Từ khóa
-            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Tìm áo dài, vest, kỷ yếu..." style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
+            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Tìm áo dài, vest, kỷ yếu...">
         </label>
-        <label style="display: grid; gap: 0.25rem; font-size: 0.875rem;">
+        <label class="catalog-filter__field catalog-filter__field--category">
             Danh mục
-            <select name="danh_muc" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit; background: #fff;">
+            <select name="danh_muc">
                 <option value="">Tất cả danh mục</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->slug }}" @selected($filters['danh_muc'] === $category->slug)>{{ $category->ten }}</option>
                 @endforeach
             </select>
         </label>
-        <label style="display: grid; gap: 0.25rem; font-size: 0.875rem;">
+        <label class="catalog-filter__field catalog-filter__field--size">
             Cỡ
-            <select name="co" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit; background: #fff;">
+            <select name="co">
                 <option value="">Tất cả cỡ</option>
                 @foreach ($availableSizes as $sizeOption)
                     <option value="{{ $sizeOption }}" @selected($filters['co'] === $sizeOption)>{{ $sizeOption }}</option>
                 @endforeach
             </select>
         </label>
-        <label style="display: grid; gap: 0.25rem; font-size: 0.875rem; width: 8.5rem;">
+        <label class="catalog-filter__field">
             Giá từ (₫)
-            <input type="number" name="gia_tu" value="{{ $filters['gia_tu'] }}" min="0" step="1" placeholder="50000" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
+            <input type="number" name="gia_tu" value="{{ $filters['gia_tu'] }}" min="0" step="1" placeholder="50000">
         </label>
-        <label style="display: grid; gap: 0.25rem; font-size: 0.875rem; width: 8.5rem;">
+        <label class="catalog-filter__field">
             Giá đến (₫)
-            <input type="number" name="gia_den" value="{{ $filters['gia_den'] }}" min="0" step="1" placeholder="500000" style="padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.4rem; font: inherit;">
+            <input type="number" name="gia_den" value="{{ $filters['gia_den'] }}" min="0" step="1" placeholder="500000">
         </label>
-        <div style="display: flex; gap: 0.5rem;">
-            <button type="submit" style="padding: 0.5rem 1rem; background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 0.4rem; font: inherit; cursor: pointer;">Lọc</button>
-            <a href="{{ route('costumes.index') }}" style="padding: 0.5rem 0.8rem; border: 1px solid var(--line); border-radius: 0.4rem; text-decoration: none;">Đặt lại</a>
+        <div class="catalog-filter__actions">
+            <button type="submit" class="store-btn store-btn--primary">Lọc</button>
+            <a href="{{ route('costumes.index') }}" class="store-btn store-btn--secondary">Đặt lại</a>
         </div>
     </form>
 
     @if ($costumes->isEmpty())
-        <p style="padding: 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; color: var(--muted);">
-            Không tìm thấy mẫu trang phục nào phù hợp với bộ lọc hiện tại.
-        </p>
+        <div class="store-empty">
+            <span class="store-empty__icon" aria-hidden="true">♡</span>
+            <p>
+                Không tìm thấy mẫu trang phục nào phù hợp với bộ lọc hiện tại.
+            </p>
+            <a href="{{ route('costumes.index') }}" class="store-btn store-btn--secondary">
+                Xem tất cả trang phục
+            </a>
+        </div>
     @else
         <div class="costume-grid">
             @foreach ($costumes as $costume)
@@ -120,17 +126,21 @@
         </div>
 
         @if ($costumes->hasPages())
-            <nav style="display: flex; justify-content: space-between; margin-top: 1.5rem;" aria-label="Phân trang danh mục">
+            <nav class="catalog-pagination" aria-label="Phân trang danh mục">
                 @if ($costumes->previousPageUrl())
-                    <a href="{{ $costumes->previousPageUrl() }}">Trang trước</a>
+                    <a href="{{ $costumes->previousPageUrl() }}" class="store-btn store-btn--secondary">
+                        <span aria-hidden="true">←</span> Trang trước
+                    </a>
                 @else
-                    <span></span>
+                    <span class="catalog-pagination__spacer"></span>
                 @endif
-                <span>Trang {{ $costumes->currentPage() }} / {{ $costumes->lastPage() }}</span>
+                <span class="catalog-pagination__info">Trang {{ $costumes->currentPage() }} / {{ $costumes->lastPage() }}</span>
                 @if ($costumes->nextPageUrl())
-                    <a href="{{ $costumes->nextPageUrl() }}">Trang sau</a>
+                    <a href="{{ $costumes->nextPageUrl() }}" class="store-btn store-btn--secondary">
+                        Trang sau <span aria-hidden="true">→</span>
+                    </a>
                 @else
-                    <span></span>
+                    <span class="catalog-pagination__spacer"></span>
                 @endif
             </nav>
         @endif

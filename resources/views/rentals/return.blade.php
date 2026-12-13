@@ -3,13 +3,18 @@
 @section('title', 'Kiểm tra trả đồ')
 
 @section('content')
-    <h1>Kiểm tra trả đồ phiếu #{{ $phieu->id }}</h1>
-    <p>
-        Khách {{ $phieu->khachHang->name }} · hạn trả {{ $phieu->den_ngay->format('d/m/Y') }} ·
-        đã cọc {{ number_format($phieu->tien_coc_da_nhan) }} đ.
-        Nhập số chiếc theo tình trạng; phí trễ, phí hư hỏng và tiền hoàn cọc do hệ thống tính khi lưu.
-    </p>
-    <form method="post" action="{{ route('staff.return', $phieu) }}">
+<section class="store-page return-page">
+    <header class="store-page-heading">
+        <span class="costume-section-eyebrow">RETURN INSPECTION</span>
+        <h1>Kiểm tra trả đồ phiếu #{{ $phieu->id }}</h1>
+        <p>
+            Khách {{ $phieu->khachHang->name }} · hạn trả {{ $phieu->den_ngay->format('d/m/Y') }} ·
+            đã cọc {{ number_format($phieu->tien_coc_da_nhan) }} đ.
+            Nhập số chiếc theo tình trạng; phí trễ, phí hư hỏng và tiền hoàn cọc do hệ thống tính khi lưu.
+        </p>
+    </header>
+
+    <form method="post" action="{{ route('staff.return', $phieu) }}" class="return-form">
         @csrf
         <div class="table-wrap" tabindex="0" role="region" aria-label="Tình trạng từng dòng">
             <table class="preview-table">
@@ -29,9 +34,19 @@
                             <td>{{ $ct->so_luong }}</td>
                             @foreach (['tot', 'hong_nhe', 'hong_nang', 'mat'] as $ma)
                                 <td>
-                                    <input type="number" min="0" max="{{ $ct->so_luong }}" aria-label="{{ $ma }} dòng {{ $ct->id }}"
-                                           name="tinh_trang[{{ $ct->id }}][{{ $ma }}]"
-                                           value="{{ old("tinh_trang.{$ct->id}.{$ma}", $ma === 'tot' ? $ct->so_luong : 0) }}">
+                                    <input
+                                        type="number"
+                                        class="return-table__input"
+                                        min="0"
+                                        max="{{ $ct->so_luong }}"
+                                        aria-label="{{ $ma }} dòng {{ $ct->id }}"
+                                        name="tinh_trang[{{ $ct->id }}][{{ $ma }}]"
+                                        value="{{ old("tinh_trang.{$ct->id}.{$ma}", $ma === 'tot' ? $ct->so_luong : 0) }}"
+                                        @error("tinh_trang.{$ct->id}.{$ma}") aria-invalid="true" @enderror
+                                    >
+                                    @error("tinh_trang.{$ct->id}.{$ma}")
+                                        <p class="store-field__error" role="alert">{{ $message }}</p>
+                                    @enderror
                                 </td>
                             @endforeach
                         </tr>
@@ -39,6 +54,9 @@
                 </tbody>
             </table>
         </div>
-        <p><button type="submit">Lưu kiểm tra trả đồ</button></p>
+        <div class="return-form__actions">
+            <button type="submit" class="store-btn store-btn--primary">Lưu kiểm tra trả đồ</button>
+        </div>
     </form>
+</section>
 @endsection

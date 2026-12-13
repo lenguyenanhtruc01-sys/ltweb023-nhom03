@@ -179,10 +179,18 @@
                 @endcan
 
                 @guest
-                    <a href="{{ route('login') }}" class="boutique-nav__link">
+                    <a
+                        href="{{ route('login') }}"
+                        class="boutique-nav__link"
+                        @if (request()->routeIs('login')) aria-current="page" @endif
+                    >
                         <span>Đăng nhập</span>
                     </a>
-                    <a href="{{ route('register') }}" class="boutique-nav__link">
+                    <a
+                        href="{{ route('register') }}"
+                        class="boutique-nav__link"
+                        @if (request()->routeIs('register')) aria-current="page" @endif
+                    >
                         <span>Đăng ký</span>
                     </a>
                 @endguest

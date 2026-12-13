@@ -28,7 +28,7 @@
 
             <div id="rental-cart-items">
                 <div class="rental-cart-empty">
-                    <span class="rental-cart-empty-icon">♡</span>
+                    <span class="rental-cart-empty-icon" aria-hidden="true">♡</span>
                     <h3>Giỏ thuê đang trống</h3>
                     <p>
                         Hãy khám phá bộ sưu tập và chọn
