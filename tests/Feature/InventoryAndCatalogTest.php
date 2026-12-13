@@ -7,6 +7,7 @@ use App\Models\CoTrangPhuc;
 use App\Models\DanhMuc;
 use App\Models\MauTrangPhuc;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,46 @@ use Tests\TestCase;
 class InventoryAndCatalogTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_database_seeder_is_idempotent_and_adds_requested_costumes(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+
+        $slugs = [
+            'ao-dai-trang-thanh-lich',
+            'ao-dai-do-truyen-thong',
+            'ao-choang-tot-nghiep',
+            'dong-phuc-hoc-sinh',
+            'vest-nam-lich-lam',
+            'vest-nu-cong-so',
+            'ao-dai-hoa-nhi',
+            'trang-phuc-bieu-dien-anh-bac',
+            'bo-ba-ba-truyen-thong',
+            'dam-da-hoi-pastel',
+        ];
+
+        foreach ($slugs as $slug) {
+            $costume = MauTrangPhuc::where('slug', $slug)->firstOrFail();
+            $this->assertTrue($costume->cacCo()->exists());
+            $this->assertTrue($costume->anh()->exists());
+
+            $imagePath = public_path($costume->anh()->firstOrFail()->duong_dan);
+            $this->assertFileExists($imagePath);
+        }
+
+        $this->assertSame(10, MauTrangPhuc::whereIn('slug', $slugs)->count());
+        $this->assertDatabaseHas('co_trang_phuc', [
+            'co' => 'XL',
+            'gia_thue_ngay' => 150000,
+            'tien_coc' => 250000,
+        ]);
+        $this->assertDatabaseHas('co_trang_phuc', [
+            'co' => 'S',
+            'gia_thue_ngay' => 280000,
+            'tien_coc' => 500000,
+        ]);
+    }
 
     public function test_admin_can_crud_categories_and_cannot_delete_non_empty_category(): void
     {

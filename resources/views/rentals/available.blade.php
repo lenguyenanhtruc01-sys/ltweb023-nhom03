@@ -79,6 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function getImageUrl(path) {
         if (!path) return '';
         if (/^https?:\/\//i.test(path)) return path;
+        if (/^images\//i.test(path)) return `{{ rtrim(asset('/'), '/') }}/${String(path).replace(/^\/+/, '')}`;
         return `{{ rtrim(asset('/'), '/') }}/storage/${String(path).replace(/^\/+/, '')}`;
     }
 

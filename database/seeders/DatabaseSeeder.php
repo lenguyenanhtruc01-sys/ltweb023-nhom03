@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AnhMau;
 use App\Models\CoTrangPhuc;
 use App\Models\DanhMuc;
 use App\Models\MauTrangPhuc;
@@ -40,6 +41,8 @@ class DatabaseSeeder extends Seeder
         $kyYeu = DanhMuc::updateOrCreate(['slug' => 'do-ky-yeu'], ['ten' => 'Đồ kỷ yếu']);
         $vest = DanhMuc::updateOrCreate(['slug' => 'vest'], ['ten' => 'Vest']);
         $bieuDien = DanhMuc::updateOrCreate(['slug' => 'trang-phuc-bieu-dien'], ['ten' => 'Trang phục biểu diễn']);
+        $truyenThong = DanhMuc::updateOrCreate(['slug' => 'truyen-thong'], ['ten' => 'Truyền thống']);
+        $daHoi = DanhMuc::updateOrCreate(['slug' => 'da-hoi'], ['ten' => 'Dạ hội']);
 
         $samples = [
             [
@@ -131,12 +134,13 @@ class DatabaseSeeder extends Seeder
                 'danh_muc_id' => $vest->id,
                 'ten' => 'Vest nữ công sở',
                 'slug' => 'vest-nu-cong-so',
-                'mo_ta' => 'Bộ vest nữ hiện đại gồm áo blazer và quần âu.',
+                'mo_ta' => 'Vest nữ công sở với áo blazer vừa vặn, kiểu dáng thanh lịch và quần âu đồng bộ.',
                 'sizes' => [
-                    ['co' => 'S', 'so_chiec' => 5, 'gia_thue_ngay' => 200000, 'tien_coc' => 350000],
-                    ['co' => 'M', 'so_chiec' => 7, 'gia_thue_ngay' => 200000, 'tien_coc' => 350000],
-                    ['co' => 'L', 'so_chiec' => 4, 'gia_thue_ngay' => 200000, 'tien_coc' => 350000],
+                    ['co' => 'S', 'so_chiec' => 5, 'gia_thue_ngay' => 220000, 'tien_coc' => 350000],
+                    ['co' => 'M', 'so_chiec' => 7, 'gia_thue_ngay' => 220000, 'tien_coc' => 350000],
+                    ['co' => 'L', 'so_chiec' => 4, 'gia_thue_ngay' => 220000, 'tien_coc' => 350000],
                 ],
+                'image' => 'images/costumes/vest-nu-cong-so.jpg',
             ],
             [
                 'danh_muc_id' => $bieuDien->id,
@@ -148,11 +152,122 @@ class DatabaseSeeder extends Seeder
                     ['co' => 'M', 'so_chiec' => 8, 'gia_thue_ngay' => 200000, 'tien_coc' => 320000],
                 ],
             ],
+            [
+                'danh_muc_id' => $aoDai->id,
+                'ten' => 'Áo dài trắng thanh lịch',
+                'slug' => 'ao-dai-trang-thanh-lich',
+                'mo_ta' => 'Áo dài trắng tối giản, chất liệu nhẹ và thanh lịch, phù hợp chụp kỷ yếu, lễ tốt nghiệp và các dịp trang trọng.',
+                'sizes' => [
+                    ['co' => 'S', 'so_chiec' => 8, 'gia_thue_ngay' => 120000, 'tien_coc' => 200000],
+                    ['co' => 'M', 'so_chiec' => 10, 'gia_thue_ngay' => 120000, 'tien_coc' => 200000],
+                    ['co' => 'L', 'so_chiec' => 7, 'gia_thue_ngay' => 120000, 'tien_coc' => 200000],
+                ],
+                'image' => 'images/costumes/ao-dai-trang-thanh-lich.jpg',
+            ],
+            [
+                'danh_muc_id' => $aoDai->id,
+                'ten' => 'Áo dài đỏ truyền thống',
+                'slug' => 'ao-dai-do-truyen-thong',
+                'mo_ta' => 'Áo dài đỏ truyền thống mang sắc đỏ may mắn, trang nhã và nổi bật trong lễ tết, đám hỏi hoặc chụp ảnh kỷ niệm.',
+                'sizes' => [
+                    ['co' => 'S', 'so_chiec' => 6, 'gia_thue_ngay' => 150000, 'tien_coc' => 250000],
+                    ['co' => 'M', 'so_chiec' => 8, 'gia_thue_ngay' => 150000, 'tien_coc' => 250000],
+                    ['co' => 'L', 'so_chiec' => 6, 'gia_thue_ngay' => 150000, 'tien_coc' => 250000],
+                    ['co' => 'XL', 'so_chiec' => 4, 'gia_thue_ngay' => 150000, 'tien_coc' => 250000],
+                ],
+                'image' => 'images/costumes/ao-dai-do-truyen-thong.jpg',
+            ],
+            [
+                'danh_muc_id' => $kyYeu->id,
+                'ten' => 'Áo choàng tốt nghiệp',
+                'slug' => 'ao-choang-tot-nghiep',
+                'mo_ta' => 'Bộ áo choàng tốt nghiệp gồm lễ phục và phụ kiện mũ, phù hợp lễ trưởng thành, tốt nghiệp và chụp hình theo lớp.',
+                'sizes' => [
+                    ['co' => 'M', 'so_chiec' => 20, 'gia_thue_ngay' => 90000, 'tien_coc' => 150000],
+                    ['co' => 'L', 'so_chiec' => 18, 'gia_thue_ngay' => 90000, 'tien_coc' => 150000],
+                    ['co' => 'XL', 'so_chiec' => 10, 'gia_thue_ngay' => 90000, 'tien_coc' => 150000],
+                ],
+                'image' => 'images/costumes/ao-choang-tot-nghiep.jpg',
+            ],
+            [
+                'danh_muc_id' => $kyYeu->id,
+                'ten' => 'Đồng phục học sinh',
+                'slug' => 'dong-phuc-hoc-sinh',
+                'mo_ta' => 'Đồng phục học sinh lịch sự, gọn gàng và dễ mặc, thích hợp quay video, chụp kỷ niệm hoặc diễn kịch.',
+                'sizes' => [
+                    ['co' => 'S', 'so_chiec' => 12, 'gia_thue_ngay' => 80000, 'tien_coc' => 150000],
+                    ['co' => 'M', 'so_chiec' => 15, 'gia_thue_ngay' => 80000, 'tien_coc' => 150000],
+                    ['co' => 'L', 'so_chiec' => 10, 'gia_thue_ngay' => 80000, 'tien_coc' => 150000],
+                ],
+                'image' => 'images/costumes/dong-phuc-hoc-sinh.jpg',
+            ],
+            [
+                'danh_muc_id' => $vest->id,
+                'ten' => 'Vest nam lịch lãm',
+                'slug' => 'vest-nam-lich-lam',
+                'mo_ta' => 'Vest nam lịch lãm với form chuẩn, quần âu đồng bộ và phối áo sơ mi, phù hợp tiệc, sự kiện hoặc chụp ảnh.',
+                'sizes' => [
+                    ['co' => 'M', 'so_chiec' => 8, 'gia_thue_ngay' => 250000, 'tien_coc' => 400000],
+                    ['co' => 'L', 'so_chiec' => 9, 'gia_thue_ngay' => 250000, 'tien_coc' => 400000],
+                    ['co' => 'XL', 'so_chiec' => 5, 'gia_thue_ngay' => 250000, 'tien_coc' => 400000],
+                ],
+                'image' => 'images/costumes/vest-nam-lich-lam.jpg',
+            ],
+            [
+                'danh_muc_id' => $aoDai->id,
+                'ten' => 'Áo dài hoa nhí',
+                'slug' => 'ao-dai-hoa-nhi',
+                'mo_ta' => 'Áo dài họa tiết hoa nhí dịu dàng, trẻ trung và nữ tính, lý tưởng cho du xuân, tiệc nhẹ hoặc chụp ảnh.',
+                'sizes' => [
+                    ['co' => 'S', 'so_chiec' => 7, 'gia_thue_ngay' => 130000, 'tien_coc' => 200000],
+                    ['co' => 'M', 'so_chiec' => 9, 'gia_thue_ngay' => 130000, 'tien_coc' => 200000],
+                    ['co' => 'L', 'so_chiec' => 6, 'gia_thue_ngay' => 130000, 'tien_coc' => 200000],
+                ],
+                'image' => 'images/costumes/ao-dai-hoa-nhi.jpg',
+            ],
+            [
+                'danh_muc_id' => $bieuDien->id,
+                'ten' => 'Trang phục biểu diễn ánh bạc',
+                'slug' => 'trang-phuc-bieu-dien-anh-bac',
+                'mo_ta' => 'Trang phục biểu diễn tone ánh bạc bắt sáng sân khấu, tạo hiệu ứng nổi bật cho vũ đạo và tiết mục hiện đại.',
+                'sizes' => [
+                    ['co' => 'M', 'so_chiec' => 6, 'gia_thue_ngay' => 180000, 'tien_coc' => 300000],
+                    ['co' => 'L', 'so_chiec' => 5, 'gia_thue_ngay' => 180000, 'tien_coc' => 300000],
+                ],
+                'image' => 'images/costumes/trang-phuc-bieu-dien-bac.jpg',
+            ],
+            [
+                'danh_muc_id' => $truyenThong->id,
+                'ten' => 'Bộ bà ba truyền thống',
+                'slug' => 'bo-ba-ba-truyen-thong',
+                'mo_ta' => 'Bộ bà ba truyền thống với áo gấm, quần dài thoải mái và màu sắc thân thuộc của miền Nam.',
+                'sizes' => [
+                    ['co' => 'S', 'so_chiec' => 8, 'gia_thue_ngay' => 100000, 'tien_coc' => 180000],
+                    ['co' => 'M', 'so_chiec' => 10, 'gia_thue_ngay' => 100000, 'tien_coc' => 180000],
+                    ['co' => 'L', 'so_chiec' => 8, 'gia_thue_ngay' => 100000, 'tien_coc' => 180000],
+                    ['co' => 'XL', 'so_chiec' => 5, 'gia_thue_ngay' => 100000, 'tien_coc' => 180000],
+                ],
+                'image' => 'images/costumes/bo-ba-ba-truyen-thong.jpg',
+            ],
+            [
+                'danh_muc_id' => $daHoi->id,
+                'ten' => 'Đầm dạ hội pastel',
+                'slug' => 'dam-da-hoi-pastel',
+                'mo_ta' => 'Đầm dạ hội pastel mềm mại với phom dáng tôn dáng, phù hợp tiệc cưới, sự kiện sang trọng hoặc buổi chụp hình.',
+                'sizes' => [
+                    ['co' => 'S', 'so_chiec' => 5, 'gia_thue_ngay' => 280000, 'tien_coc' => 500000],
+                    ['co' => 'M', 'so_chiec' => 6, 'gia_thue_ngay' => 280000, 'tien_coc' => 500000],
+                    ['co' => 'L', 'so_chiec' => 4, 'gia_thue_ngay' => 280000, 'tien_coc' => 500000],
+                ],
+                'image' => 'images/costumes/dam-da-hoi-pastel.jpg',
+            ],
         ];
 
         foreach ($samples as $sample) {
             $sizes = $sample['sizes'];
+            $image = $sample['image'] ?? null;
             unset($sample['sizes']);
+            unset($sample['image']);
             $costume = MauTrangPhuc::updateOrCreate(
                 ['slug' => $sample['slug']],
                 $sample
@@ -167,6 +282,19 @@ class DatabaseSeeder extends Seeder
                         'so_chiec' => $size['so_chiec'],
                         'gia_thue_ngay' => $size['gia_thue_ngay'],
                         'tien_coc' => $size['tien_coc'],
+                    ]
+                );
+            }
+
+            if ($image !== null) {
+                AnhMau::updateOrCreate(
+                    [
+                        'mau_trang_phuc_id' => $costume->id,
+                        'thu_tu' => 1,
+                    ],
+                    [
+                        'duong_dan' => $image,
+                        'mo_ta_anh' => $costume->ten,
                     ]
                 );
             }

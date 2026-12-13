@@ -36,7 +36,9 @@
                     id="costume-main-image"
                     src="{{ str_starts_with($mainImage->duong_dan, 'http')
                         ? $mainImage->duong_dan
-                        : asset('storage/' . $mainImage->duong_dan) }}"
+                        : (str_starts_with($mainImage->duong_dan, 'images/')
+                            ? asset($mainImage->duong_dan)
+                            : asset('storage/' . $mainImage->duong_dan)) }}"
                     alt="{{ $mainImage->mo_ta_anh ?? $costume->ten }}"
                 >
             @else
@@ -63,7 +65,9 @@
                         class="costume-gallery__thumb {{ $index === 0 ? 'is-active' : '' }}"
                         data-image-src="{{ str_starts_with($image->duong_dan, 'http')
                             ? $image->duong_dan
-                            : asset('storage/' . $image->duong_dan) }}"
+                            : (str_starts_with($image->duong_dan, 'images/')
+                                ? asset($image->duong_dan)
+                                : asset('storage/' . $image->duong_dan)) }}"
                         data-image-alt="{{ $image->mo_ta_anh ?? $costume->ten }}"
                         aria-label="Xem ảnh {{ $index + 1 }}"
                         aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
@@ -71,7 +75,9 @@
                         <img
                             src="{{ str_starts_with($image->duong_dan, 'http')
                                 ? $image->duong_dan
-                                : asset('storage/' . $image->duong_dan) }}"
+                                : (str_starts_with($image->duong_dan, 'images/')
+                                    ? asset($image->duong_dan)
+                                    : asset('storage/' . $image->duong_dan)) }}"
                             alt=""
                         >
                     </button>
@@ -140,7 +146,9 @@
           data-image="{{ $mainImage
               ? (str_starts_with($mainImage->duong_dan, 'http')
                   ? $mainImage->duong_dan
-                  : asset('storage/' . $mainImage->duong_dan))
+                  : (str_starts_with($mainImage->duong_dan, 'images/')
+                      ? asset($mainImage->duong_dan)
+                      : asset('storage/' . $mainImage->duong_dan)))
               : '' }}">
 
         <label for="cart-size-select">Kích cỡ</label>

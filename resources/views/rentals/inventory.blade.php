@@ -154,7 +154,7 @@
                         <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem;">
                             @foreach ($costume->anh as $image)
                                 <div style="display: grid; gap: 0.35rem; padding: 0.4rem; background: #fff; border: 1px solid var(--line); border-radius: 0.4rem; width: 7.5rem;">
-                                    <img src="{{ str_starts_with($image->duong_dan, 'http') ? $image->duong_dan : asset('storage/' . $image->duong_dan) }}" alt="{{ $image->mo_ta_anh ?? $costume->ten }}" style="width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 0.25rem;">
+                                    <img src="{{ str_starts_with($image->duong_dan, 'http') ? $image->duong_dan : (str_starts_with($image->duong_dan, 'images/') ? asset($image->duong_dan) : asset('storage/' . $image->duong_dan)) }}" alt="{{ $image->mo_ta_anh ?? $costume->ten }}" style="width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 0.25rem;">
                                     <form method="post" action="{{ route('admin.images.destroy', $image) }}">
                                         @csrf
                                         @method('DELETE')

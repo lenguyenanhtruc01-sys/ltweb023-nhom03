@@ -27,7 +27,9 @@
                 class="costume-card__image"
                 src="{{ str_starts_with($firstImage->duong_dan, 'http')
                     ? $firstImage->duong_dan
-                    : asset('storage/' . $firstImage->duong_dan) }}"
+                    : (str_starts_with($firstImage->duong_dan, 'images/')
+                        ? asset($firstImage->duong_dan)
+                        : asset('storage/' . $firstImage->duong_dan)) }}"
                 alt="{{ $firstImage->mo_ta_anh ?? $costume->ten }}"
                 loading="lazy"
             >
